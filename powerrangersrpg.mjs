@@ -2,7 +2,7 @@ import { ESTADOS, ID, RUTA, icono } from "./module/config.mjs";
 import { configurarEstados } from "./module/compat.mjs";
 import { ACTORES, ITEMS } from "./module/datos.mjs";
 import { PRActor, PRItem, miRanger } from "./module/documentos.mjs";
-import { PRCombat, PRCombatant, alCambiarTurno } from "./module/combate.mjs";
+import { PRCombat, PRCombatant, alCambiarTurno, alTerminar } from "./module/combate.mjs";
 import { atender, avisar, t } from "./module/util.mjs";
 import { atacar, prepararMensaje, probar } from "./module/tiradas.mjs";
 import { usarItem } from "./module/usos.mjs";
@@ -34,7 +34,7 @@ Hooks.once("init", () => {
   const ajuste = (k, o) => game.settings.register(ID, k, { scope: "world", config: true, name: `PR.Ajuste.${k}`, hint: `PR.Ajuste.${k}Pista`, type: Boolean, default: true, ...o });
   game.settings.register(ID, "historia", { scope: "world", config: false, type: Object, default: { equipo: 0, dj: 0 }, onChange: refrescar });
   game.settings.register(ID, "arte", { scope: "world", config: false, type: Object, default: {}, onChange: aplicarArte });
-  ajuste("exigirMorfado"); ajuste("historiaAuto"); ajuste("avisoTurno", { scope: "client" });
+  ajuste("exigirMorfado"); ajuste("historiaAuto"); ajuste("accionesAuto"); ajuste("avisoTurno", { scope: "client" });
   game.settings.registerMenu(ID, "menuArte", { name: "PR.Arte.menu", label: "PR.Arte.boton", hint: "PR.Arte.pista", icon: "fa-solid fa-image", type: MenuArte, restricted: true });
   game.keybindings.register(ID, "hoja", { name: "PR.Tecla.hoja", editable: [{ key: "KeyR", modifiers: ["Shift"] }], onDown: () => { miRanger()?.sheet.render({ force: true }); return true; } });
   game.keybindings.register(ID, "transformar", { name: "PR.Tecla.transformar", editable: [{ key: "KeyT", modifiers: ["Shift", "Alt"] }], onDown: () => { miRanger()?.transformar?.(); return true; } });
@@ -47,6 +47,7 @@ Hooks.once("ready", async () => { await buscarArte(); aplicarArte(); });
 Hooks.on("renderChatMessageHTML", prepararMensaje);
 Hooks.on("preCreateActor", alImportarActor);
 Hooks.on("combatTurnChange", alCambiarTurno);
+Hooks.on("deleteCombat", alTerminar);
 for (const h of ["updateActor", "createActor", "deleteActor"]) Hooks.on(h, a => { if (a.type === "ranger") refrescar(); });
 
 Hooks.on("hotbarDrop", (_b, d, hueco) => {

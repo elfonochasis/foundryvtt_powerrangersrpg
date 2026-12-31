@@ -10,6 +10,9 @@
 - **Borde:** recto, 2 px, sin radio. Los botones que hacen algo grande van cortados en paralelogramo.
 - **Forma de cada tipo de dato:** cifra grande e itálica para lo que se consulta cada turno; línea fina para listas; caja con borde solo para lo que se pulsa o se escribe.
 - **Rincones de la misma escena:** amenazas con el corte al revés y la señal rota; zords y vehículos sobre la ciudad al atardecer; objetos con la cabecera nocturna; en el chat, transformarse ocupa una tarjeta entera.
+- **Retratos:** tres entradas según la imagen (`module/imagen.mjs`). *Recorte*, de pie delante del estallido y con sombra dura del color; *foto*, a sangre dentro del corte, con filo blanco (verde en amenazas) y teñida hacia el estallido; *silueta*, el icono sin marco. Zords detrás de la primera línea de edificios; vehículos, delante. En tarjetas y listas, ficha redonda.
+- **Etiquetas:** amarillo, estados; azul claro `#c9f3ff`, efectos breves.
+- **Contraste:** mínimo 4,5 (3 en texto grande), medido en píxeles con `AUDITAR=1`.
 - **Iconos:** game-icons.net, blanco sobre ficha recortada.
 - **Prohibido:** logotipo, rayo, cascos o rombos de la serie; resplandores; tarjetas redondeadas; degradado en el texto; pestañas.
 - **Descartado:** hoja sobre fondo oscuro (se confundía con cualquier HUD y restaba fuerza a transformarse); rejilla de la Red Mórfica de fondo (ruido detrás de las cifras).

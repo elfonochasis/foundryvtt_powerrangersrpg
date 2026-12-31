@@ -1,13 +1,16 @@
-import { COLORES, ESENCIAS, HABILIDADES, ID, TAMANOS, icono } from "./config.mjs";
-import { megaformaRota, repartirDano } from "./reglas.mjs";
+import { COLORES, ESENCIAS, HABILIDADES, ID, SUELTAS, TAMANOS, figura, icono } from "./config.mjs";
+import { megaformaRota, repartirDano, sirvePara } from "./reglas.mjs";
+import { gastarAccion } from "./combate.mjs";
 import { ajuste, avisar, nota, pedir, t, tarjeta, tirar } from "./util.mjs";
 
 const DIBUJO = { ranger: "ranger", amenaza: "amenaza", vehiculo: "vehiculo", zord: "zord", megaforma: "megaforma", rol: "rol", origen: "origen", influencia: "influencia", dote: "dote", poder: "poder", arma: "arma", mejora: "mejora", equipo: "equipo", rasgo: "rasgo", rasgoZord: "rasgoZord" };
 const UNICOS = ["rol", "origen"];
 
 export class PRActor extends Actor {
-  /** Sin retrato propio, quien se transforma enseña el casco. */
-  get retrato() { return this.type === "ranger" && this.system.morfado && this.img === icono("ranger") ? icono("casco") : this.img; }
+  /** Los iconos del sistema se pintan en la hoja como silueta suelta, sin su marco. Sin retrato propio, quien se transforma enseña el casco. */
+  get retrato() { const m = this.img?.match(/^systems\/powerrangersrpg\/assets\/iconos\/([\w-]+)\.svg$/); return !SUELTAS.includes(m?.[1]) ? this.img : figura(this.type === "ranger" && this.system.morfado && m[1] === "ranger" ? "casco" : m[1]); }
+  /** Para tarjetas y listas: la ficha redonda si la imagen viene del manual. */
+  get miniatura() { return this.img?.includes(`${ID}-manual/figuras/`) ? this.img.replace("/figuras/", "/fichas/") : this.img; }
   static getDefaultArtwork(d) { const src = icono(DIBUJO[d?.type] ?? "ranger"); return { img: src, texture: { src } }; }
   async _preCreate(datos, op, user) {
     if (await super._preCreate(datos, op, user) === false) return false;
@@ -28,10 +31,10 @@ export class PRActor extends Actor {
   habilidad(h, especialidad = "") {
     if (this.type === "ranger") {
       const s = this.system.habilidades[h], e = HABILIDADES[h], ap = this.efecto(`aprendiz.${e}`) && !s.rangos;
-      return { nivel: s.rangos || (ap ? 1 : 0), entrenada: s.rangos > 0 || !!ap, especial: !!especialidad && s.especialidades.includes(especialidad), escalon: s.escalon + this.efecto(`escalon.${h}`) + this.efecto(`escalon.${e}`), ventaja: !!(this.efecto(`ventaja.${h}`) || this.efecto(`ventaja.${e}`)), repetir: this.efecto(`repetir1.${e}`) ? 1 : 0, suerte: !!this.efecto("suerte"), fijo: 0 };
+      return { nivel: s.rangos || (ap ? 1 : 0), entrenada: s.rangos > 0 || !!ap, dado: this.efecto("dado.todo"), especial: !!especialidad && s.especialidades.includes(especialidad), escalon: s.escalon + this.efecto(`escalon.${h}`) + this.efecto(`escalon.${e}`) + this.efecto("escalon.todo"), ventaja: !!(this.efecto(`ventaja.${h}`) || this.efecto(`ventaja.${e}`) || this.efecto("ventaja.todo")), repetir: this.efecto(`repetir1.${e}`) ? 1 : 0, suerte: !!this.efecto("suerte"), fijo: 0 };
     }
     const s = this.system.habilidades.find(x => x.hab === h);
-    return { nivel: s?.nivel ?? 0, entrenada: !!s, especial: !!s?.especial, escalon: 0, ventaja: false, repetir: 0, suerte: false, fijo: s?.fijo ?? 0 };
+    return { nivel: s?.nivel ?? 0, entrenada: !!s, especial: !!s?.especial, dado: this.efecto("dado.todo"), escalon: this.efecto(`escalon.${h}`) + this.efecto("escalon.todo"), ventaja: !!(this.efecto(`ventaja.${h}`) || this.efecto("ventaja.todo")), repetir: 0, suerte: false, fijo: s?.fijo ?? 0 };
   }
   get piloto() { const u = this.system.conductor; return u ? fromUuidSync(u) : null; }
 
@@ -54,16 +57,17 @@ export class PRActor extends Actor {
     }
     const tmp = this.type === "ranger" ? Math.min(s.salud.temporal, n) : 0, queda = Math.max(0, s.salud.value - (n - tmp));
     const antes = s.salud.value;
+    if (this.statuses.has("dormido")) await this.poner("dormido", false);
     await this.update({ "system.salud.value": queda, ...(tmp ? { "system.salud.temporal": s.salud.temporal - tmp } : {}) });
     if (!queda && antes > 0) await this.#caer();
     return n;
   }
   /** Al llegar a 0: el Ranger transformado elige (173); los demás caen. */
   async #caer() {
-    if (this.type === "ranger" && this.system.morfado) return tarjeta("chat-caida", { uuid: this.uuid, nombre: this.name, img: this.img, color: this.colorRanger, costa: this.tieneRasgo("aTodaCosta") }, { actor: this });
+    if (this.type === "ranger" && this.system.morfado) return tarjeta("chat-caida", { uuid: this.uuid, nombre: this.name, img: this.miniatura, color: this.colorRanger, costa: this.tieneRasgo("aTodaCosta") }, { actor: this });
     await this.poner("derrotado", true);
     if (this.type === "zord") { await this.poner("tumbado", true); await nota(this, t("Zord.reparar"), t("Zord.repararTexto")); }
-    if (this.type === "vehiculo") return tarjeta("chat-caida", { uuid: this.uuid, nombre: this.name, img: this.img, vehiculo: true }, { actor: this });
+    if (this.type === "vehiculo") return tarjeta("chat-caida", { uuid: this.uuid, nombre: this.name, img: this.miniatura, vehiculo: true }, { actor: this });
   }
   async curar(n) {
     const s = this.system;
@@ -75,7 +79,18 @@ export class PRActor extends Actor {
     if (d > 0) { await this.update({ "system.salud.value": v }); if (this.statuses.has("derrotado")) await this.poner("derrotado", false); }
     return d;
   }
-  async poner(estado, active = true) { if (this.statuses.has(estado) !== active) await this.toggleStatusEffect(estado, { active }); }
+  async poner(estado, active = true) {
+    if (this.statuses.has(estado) !== active) await this.toggleStatusEffect(estado, { active });
+    if (active && ["derrotado", "dormido", "inconsciente"].includes(estado) && !this.statuses.has("tumbado")) await this.toggleStatusEffect("tumbado", { active: true }); // (187)
+  }
+
+  /* ---------- Efectos breves ---------- */
+  get temporales() { return this.getFlag(ID, "temporales") ?? []; }
+  /** hasta: prueba, golpe, turno, asalto (con ronda) o escena. */
+  async ponerTemporal(e) { await this.setFlag(ID, "temporales", [...this.temporales.filter(x => x.clave !== e.clave || x.nombre !== e.nombre), { id: foundry.utils.randomID(), valor: 1, ...e }]); }
+  async quitarTemporales(fuera) { const l = this.temporales, q = l.filter(e => !fuera(e)); if (q.length !== l.length) await this.setFlag(ID, "temporales", q); }
+  /** Una tirada gasta lo que valía solo para ella. */
+  async consumir(claves) { await this.quitarTemporales(e => e.hasta === "prueba" && sirvePara(e.clave, claves)); }
   async _preUpdate(c, op, user) { if (foundry.utils.hasProperty(c, "system.salud.value")) op.prAntes = this.system.salud.value; return super._preUpdate(c, op, user); }
   _onUpdate(c, op, user) {
     super._onUpdate(c, op, user);
@@ -92,6 +107,7 @@ export class PRActor extends Actor {
     await this.update({ "system.morfado": activo, "system.aTodaCosta": false, ...(activo ? {} : { [`flags.${ID}.minuto`]: [] }) });
     await this.poner("transformado", activo);
     if (!activo) for (const i of this.items.filter(i => i.getFlag(ID, "hastaDestransformar"))) await i.delete();
+    if (activo) await gastarAccion(this, "est");
     if (activo) await tarjeta("chat-morfar", { nombre: this.name, img: this.retrato, color: this.colorRanger, clave: this.claveColor, lema: x.lema || t("Morfar.lema"), dureza: this.system.defensa.toughness }, { actor: this });
   }
   async gastar(recurso, n) {
@@ -119,7 +135,7 @@ export class PRActor extends Actor {
   /** Repone usos por escena, día o sesión. */
   async reponer(limites) {
     const u = this.getFlag(ID, "usos") ?? {}, fuera = Object.fromEntries(Object.entries(u).map(([k, l]) => [k, limites.includes(l) ? "" : l]));
-    await this.update({ [`flags.${ID}.usos`]: fuera, ...(limites.includes("escena") ? { [`flags.${ID}.minuto`]: [] } : {}) });
+    await this.update({ [`flags.${ID}.usos`]: fuera, ...(limites.includes("escena") ? { [`flags.${ID}.minuto`]: [], [`flags.${ID}.temporales`]: [] } : {}) });
     const cambios = [];
     for (const i of this.items) {
       if (i.system.uso?.usos?.max && limites.includes(i.system.uso.limite)) cambios.push({ _id: i.id, "system.uso.usos.value": i.system.uso.usos.max });

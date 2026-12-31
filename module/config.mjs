@@ -2,6 +2,9 @@
 export const ID = "powerrangersrpg";
 export const RUTA = `systems/${ID}`;
 export const icono = n => `${RUTA}/assets/iconos/${n}.svg`;
+/** La misma silueta sin el marco, para la cabecera de las hojas. */
+export const SUELTAS = ["ranger", "casco", "amenaza", "soldado", "monstruo", "planta", "reptil", "zord", "megaforma", "vehiculo", "moto", "nave", "tanque"];
+export const figura = n => `${RUTA}/assets/figuras/${n}.svg`;
 
 /** Esencias y la defensa que sale de cada una (16-17, 169). */
 export const ESENCIAS = { strength: "toughness", speed: "evasion", smarts: "willpower", social: "cleverness" };
@@ -47,7 +50,7 @@ export const CARGA = [10, 25, 50, 75, 100, 150, 200];
 /** Colores del espectro. */
 export const COLORES = {
   red: { c: "#e01b2f", o: "#5c0610" }, blue: { c: "#1c5ff0", o: "#06205e" }, black: { c: "#e0a92a", o: "#121212" }, yellow: { c: "#ffc814", o: "#5a3b00" },
-  pink: { c: "#ff4fa3", o: "#5e0a37" }, green: { c: "#12a150", o: "#033d1c" }, white: { c: "#dfe7f5", o: "#4a5a80" }
+  pink: { c: "#ff4fa3", o: "#5e0a37" }, green: { c: "#0d8541", o: "#033d1c" }, white: { c: "#dfe7f5", o: "#4a5a80" }
 };
 /** Rayo del color para las armas elementales (108, 114). */
 export const RAYO = { black: ["psychic", 1], blue: ["cold", 1], green: ["poison", 1], pink: ["energy", 2], red: ["fire", 1], yellow: ["aturdir", 3] };

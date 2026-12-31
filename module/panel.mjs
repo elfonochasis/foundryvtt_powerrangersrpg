@@ -4,6 +4,7 @@ import { objetivos } from "./documentos.mjs";
 import { nuevaEscena, nuevaSesion, seguidme } from "./combate.mjs";
 import { cambiarForma, combinar, muestraColor } from "./maquinas.mjs";
 import { flujo } from "./usos.mjs";
+import { pedirReaccion } from "./reacciones.mjs";
 import { danoCaida } from "./reglas.mjs";
 import { ajuste, avisar, confirmar, historia, nota, pedir, rangers, t, tarjeta, tirar } from "./util.mjs";
 
@@ -24,7 +25,7 @@ export class Panel extends HandlebarsApplicationMixin(ApplicationV2) {
   static PARTS = { cuerpo: { template: `systems/${ID}/templates/panel.hbs`, scrollable: [""] } };
   async _prepareContext() {
     const h = ajuste("historia");
-    return { h, equipo: rangers().map(a => ({ id: a.id, nombre: a.name, img: a.img, color: muestraColor(a.claveColor), nivel: a.system.nivel, morfado: a.system.morfado, salud: a.system.salud, poder: a.system.poder, defensas: Object.values(ESENCIAS).map(k => ({ n: t(`Defensa.${k}`), v: a.system.defensa[k] })), estados: a.listaEstados.filter(e => e !== "transformado").map(e => game.i18n.has(`PR.Estado.${e}`) ? t(`Estado.${e}`) : e).join(", ") })),
+    return { h, equipo: rangers().map(a => ({ id: a.id, nombre: a.name, img: a.miniatura, color: muestraColor(a.claveColor), nivel: a.system.nivel, morfado: a.system.morfado, salud: a.system.salud, poder: a.system.poder, defensas: Object.values(ESENCIAS).map(k => ({ n: t(`Defensa.${k}`), v: a.system.defensa[k] })), estados: a.listaEstados.filter(e => e !== "transformado").map(e => game.i18n.has(`PR.Estado.${e}`) ? t(`Estado.${e}`) : e).join(", ") })),
       habilidades: Object.keys(HABILIDADES).filter(x => x !== "conditioning").map(k => ({ k, n: t(`Hab.${k}`) })), dificultades: DIFICULTADES.map(([n, k]) => ({ n, t: t(`Dificultad.${k}`) })), estados: ["tumbado", "agarrado", "retenido", "aturdido", "cegado", "asustado", "impedido", "inmovilizado", "sorprendido", "defendiendo", "oculto", "inconsciente"].map(k => ({ k, n: t(`Estado.${k}`) })) };
   }
   #v(n) { return this.element.querySelector(`[name=${n}]`)?.value ?? ""; }
@@ -35,7 +36,9 @@ export class Panel extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #danar() { const n = Number(this.#v("cantidad")), l = elegidos(); if (!l.length) return avisar("Aviso.sinSeleccion"); for (const a of l) await pedir("danar", { uuid: a.uuid, n }); }
   static async #curar() { const n = Number(this.#v("cantidad")), l = elegidos(); if (!l.length) return avisar("Aviso.sinSeleccion"); for (const a of l) await pedir("curar", { uuid: a.uuid, n }); }
   static async #estado() { const l = elegidos(), estado = this.#v("estado"); if (!l.length) return avisar("Aviso.sinSeleccion"); for (const a of l) await a.poner(estado, !a.statuses.has(estado)); }
-  static async #caida() { const l = elegidos(), pies = Number(this.#v("altura")); if (!l.length) return avisar("Aviso.sinSeleccion"); await nota(null, t("CaidaLibre.titulo"), t("CaidaLibre.texto", { pies }), { resultado: l.map(a => { const n = danoCaida(pies, a.system.tamano); return n ? t("CaidaLibre.uno", { nombre: a.name, n, dif: 10 + n }) : t("CaidaLibre.nada", { nombre: a.name }); }).join(" · "), pagina: 183 }); }
+  static async #caida() { const l = elegidos(), pies = Number(this.#v("altura")); if (!l.length) return avisar("Aviso.sinSeleccion"); const v = l.map(a => ({ actor: a, n: danoCaida(pies, a.system.tamano) }));
+    if (!v.some(x => x.n)) return nota(null, t("CaidaLibre.titulo"), t("CaidaLibre.texto", { pies }), { resultado: v.map(x => t("CaidaLibre.nada", { nombre: x.actor.name })).join(" · "), pagina: 183 });
+    await pedirReaccion({ titulo: t("CaidaLibre.titulo"), texto: t("CaidaLibre.texto", { pies }), victimas: v.filter(x => x.n), dif: null, habs: ["athletics", "acrobatics"], modo: "caida", estado: "tumbado", siempre: true, tipo: "blunt", pagina: 183 }); }
 }
 let panel;
 export const abrirPanel = () => { if (!game.user.isGM) return avisar("Aviso.soloDirector"); (panel ??= new Panel()).render({ force: true }); };

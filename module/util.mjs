@@ -21,7 +21,7 @@ export async function tarjeta(plantilla, datos, { actor = null, rolls = [], modo
   if (rolls.length) m.sound = CONFIG.sounds?.dice;
   return ChatMessage.implementation.create(aplicarModo(m, modo));
 }
-export const nota = (actor, titulo, texto, x = {}) => tarjeta("chat-nota", { titulo, texto, img: actor?.img, nombre: actor?.name, color: actor?.colorRanger ?? "", ...x }, { actor, rolls: x.rolls ?? [] });
+export const nota = (actor, titulo, texto, x = {}) => tarjeta("chat-nota", { titulo, texto, img: actor?.miniatura ?? actor?.img, nombre: actor?.name, color: actor?.colorRanger ?? "", ...x }, { actor, rolls: x.rolls ?? [] });
 
 /* ---------- Lo que solo puede hacer el director ---------- */
 /** Una petición detrás de otra: dos cambios a la vez no se pisan. */
@@ -38,31 +38,47 @@ const ORDENES = {
     if (h[bando] + n < 0) return false;
     h[bando] += n; await game.settings.set(ID, "historia", h); return true;
   },
-  async danar({ uuid, n, tipo = "", foco = -1, tarjeta: id = "" }, user) {
+  async danar({ uuid, n, i = 0, tipo = "", foco = -1, tarjeta: id = "" }, user) {
     const a = await fromUuid(uuid), m = game.messages.get(id);
     if (!a?.recibirDano || !entero(n, 0, 200)) return false;
     // Un jugador solo aplica el daño que dice una tarjeta suya, y una vez por blanco.
     if (!user.isGM && !a.testUserPermission(user, "OWNER")) {
-      const d = m?.getFlag(ID, "datos"), b = d?.blancos?.find(b => b.uuid === uuid);
-      if (!m || m.author?.id !== user.id || !b?.exito || b.aplicado || n > b.danoMax) return false;
+      const d = m?.getFlag(ID, "datos"), b = d?.blancos?.[i];
+      if (!m || b?.uuid !== uuid || m.author?.id !== user.id || !b?.exito || b.aplicado || n > b.danoMax) return false;
     }
     return a.recibirDano(n, { tipo, foco });
   },
   async curar({ uuid, n }, user) { const a = await fromUuid(uuid); return a?.curar && entero(n, 0, 50) && (user.isGM || a.hasPlayerOwner) ? a.curar(n) : false; },
   async temporal({ uuid, n }, user) { const a = await fromUuid(uuid); if (a?.type !== "ranger" || !entero(n, 0, 10) || !(user.isGM || a.hasPlayerOwner)) return false; await a.update({ "system.salud.temporal": Math.max(n, a.system.salud.temporal) }); return true; },
   async poder({ uuids, n }, user) { for (const u of uuids ?? []) { const a = await fromUuid(u); if (a?.type === "ranger" && entero(n, 0, 10) && (user.isGM || a.hasPlayerOwner)) await a.update({ "system.poder.value": Math.min(a.system.poder.max, a.system.poder.value + n) }); } return true; },
-  async estado({ uuid, estado, activo = true }, user) { const a = await fromUuid(uuid); if (!a?.toggleStatusEffect || (!user.isGM && !ESTADOS_LIBRES.has(estado) && !a.testUserPermission(user, "OWNER"))) return false; await a.poner(estado, !!activo); return true; },
+  async estado({ uuid, estado, activo = true, por = "" }, user) { const a = await fromUuid(uuid); if (!a?.toggleStatusEffect || (!user.isGM && !ESTADOS_LIBRES.has(estado) && !a.testUserPermission(user, "OWNER"))) return false; await a.poner(estado, !!activo); if (estado === "agarrado" && activo) await a.setFlag(ID, "agarradoPor", String(por)); return true; },
   /** Aturdir n (107): sin movimiento n turnos, o inconsciente si iguala la salud que le queda. */
-  async aturdir({ uuid, n, tarjeta: id = "" }, user) {
-    const a = await fromUuid(uuid), m = game.messages.get(id), b = m?.getFlag(ID, "datos")?.blancos?.find(b => b.uuid === uuid);
-    if (!a?.poner || !entero(n, 1, 20) || (!user.isGM && !(m?.author?.id === user.id && b?.exito && n <= b.aturde && !b.estadoPuesto))) return false;
+  async aturdir({ uuid, n, i = 0, tarjeta: id = "" }, user) {
+    const a = await fromUuid(uuid), m = game.messages.get(id), b = m?.getFlag(ID, "datos")?.blancos?.[i];
+    if (!a?.poner || !entero(n, 1, 20) || (!user.isGM && !(m?.author?.id === user.id && b?.uuid === uuid && b.exito && n <= b.aturde && !b.estadoPuesto))) return false;
     if (n >= (a.system.salud?.value ?? 0)) { await a.poner("inconsciente", true); await a.poner("derrotado", true); } else { await a.poner("frenado", true); await a.setFlag(ID, "frenado", n); }
     return true;
   },
+  /** Efecto breve sobre alguien: a compañeros, casi cualquiera; a un enemigo, solo la ayuda para atacarlo (163). */
+  async efecto({ uuid, e }, user) {
+    const a = await fromUuid(uuid); if (!a?.ponerTemporal || !/^(escalon|ventaja|defensa|repetir|dado|resiste)\.\w+$|^blancoAyudado$/.test(e?.clave ?? "") || !entero(e.valor, -10, 20) || !["prueba", "golpe", "turno", "asalto", "escena"].includes(e.hasta)) return false;
+    if (!user.isGM && !a.hasPlayerOwner && e.clave !== "blancoAyudado") return false;
+    await a.ponerTemporal({ nombre: String(e.nombre ?? "").slice(0, 80), clave: e.clave, valor: e.valor, hasta: e.hasta, ...(Number.isInteger(e.ronda) ? { ronda: e.ronda } : {}) }); return true;
+  },
+  /** Ha recibido un ataque: se gasta lo que valía contra uno solo. */
+  async golpeado({ uuid }) {
+    const a = await fromUuid(uuid); if (!a?.quitarTemporales) return false;
+    await a.quitarTemporales(e => e.hasta === "golpe"); if (a.efecto("cancion") && game.combat) await a.setFlag(ID, "cancion", `${game.combat.id}.${game.combat.round}`); return true;
+  },
+  /** Un compañero pone 1 de poder para la acción de otro (53). */
+  async pagar({ uuid, n }, user) { const a = await fromUuid(uuid); return a?.type === "ranger" && entero(n, 1, 3) && (user.isGM || a.hasPlayerOwner) ? a.gastar("poder", n) : false; },
+  async reaccionar(d, user) { return entero(d.i, 0, 99) ? (await import("./reacciones.mjs")).reaccionar(d, user) : false; },
+  /** Quien pilota apunta en el combate cuándo llega su zord. */
+  async llegada({ nombre, img, ronda }) { const c = game.combat; if (!c || !entero(ronda, 1, 999)) return false; await c.setFlag(ID, "llegadas", [...(c.getFlag(ID, "llegadas") ?? []), { nombre: String(nombre).slice(0, 80), img: String(img), ronda }]); return true; },
   /** Marca un botón de tarjeta como usado. */
-  async marcar({ id, uuid, clave }, user) {
+  async marcar({ id, i, clave }, user) {
     const m = game.messages.get(id), f = m?.flags?.[ID]; if (!f || (!user.isGM && m.author?.id !== user.id)) return false;
-    const datos = foundry.utils.deepClone(f.datos), b = uuid ? datos.blancos?.find(b => b.uuid === uuid) : datos; if (!b || !["aplicado", "historiaDada", "estadoPuesto"].includes(clave)) return false;
+    const datos = foundry.utils.deepClone(f.datos), b = datos.blancos?.[i]; if (!b || !["aplicado", "historiaDada", "estadoPuesto"].includes(clave)) return false;
     b[clave] = true; await m.update({ content: await pintar(f.plantilla, datos), [`flags.${ID}.datos`]: datos }); return true;
   }
 };

@@ -1,6 +1,6 @@
 /** Modelos de datos. Lo derivado se calcula en memoria; en la base de datos solo queda lo que se elige. */
 import { ARMADURAS, DEFENSAS, DISPONIBILIDAD, ESENCIAS, HABILIDADES, TAMANOS, TIPOS_DANO } from "./config.mjs";
-import { accionesPorTurno, derivarRanger } from "./reglas.mjs";
+import { accionesPorTurno, derivarRanger, sumarEfectos } from "./reglas.mjs";
 
 const { ArrayField, BooleanField, HTMLField, NumberField, SchemaField, StringField } = foundry.data.fields;
 const { TypeDataModel } = foundry.abstract;
@@ -17,6 +17,13 @@ const movimiento = (ground = 0) => grupo({ ground: num(ground), aerial: num(0), 
 /** Modificadores que aplica un objeto mientras se tiene. */
 const efectos = () => lista(grupo({ clave: txt(), valor: num(1), cuando: una(["", "morfado", "civil"], "") }));
 /** Uso limitado o con coste. */
+/** Encuadre del retrato: desplazamiento en % y ampliación. */
+const encuadre = () => grupo({ x: num(0, { min: -100, max: 100 }), y: num(0, { min: -100, max: 100 }), z: num(100, { min: 50, max: 300 }), espejo: si() });
+/** Efectos de duración corta, en marcas del actor. */
+const breves = d => (d.parent?.flags?.powerrangersrpg?.temporales ?? []).map(e => ({ clave: e.clave, valor: e.valor, cuando: "" }));
+/** Quien está sujeto no se mueve (166, 187). */
+const QUIETOS = ["agarrado", "inmovilizado", "retenido", "aturdido", "frenado", "dormido", "inconsciente", "derrotado"];
+const parar = s => { if (QUIETOS.some(k => s.parent?.statuses?.has(k))) s.mov = { ground: 0, aerial: 0, swim: 0 }; };
 const uso = () => grupo({ coste: mas(), costeMax: mas(), recurso: una(["poder", "recurso", "historia"], "poder"), limite: una(["", "escena", "dia", "sesion"], ""), usos: grupo({ value: mas(), max: mas() }), accion: txt(), morfado: si() });
 
 /* ---------- Actores ---------- */
@@ -31,18 +38,19 @@ class Ranger extends TypeDataModel {
       habilidades: cada(HABILIDADES, () => grupo({ rangos: num(0, { min: 0, max: 6 }), gratis: mas(), escalon: num(), especialidades: lista(txt()) })),
       salud: grupo({ value: mas(1), temporal: mas(), extra: num() }), poder: grupo({ value: mas() }), recurso: grupo({ value: mas() }),
       movimiento: movimiento(), tamano: una(TAMANOS, "common"), riqueza: mas(), teleportes: num(3, { min: 0, max: 3 }), zord: txt(), resistencias: lista(txt()),
-      vinculos: html(), descripcion: html(), notas: html(), notasDJ: html()
+      encuadre: encuadre(), vinculos: html(), descripcion: html(), notas: html(), notasDJ: html()
     };
   }
   prepareDerivedData() {
     const items = [...(this.parent?.items ?? [])], de = t => items.find(i => i.type === t)?.system ?? null;
     const rol = de("rol"), origen = de("origen");
     const ef = items.flatMap(i => (i.type === "rol" ? i.system.rasgos.filter(r => r.nivel <= this.nivel).flatMap(r => r.efectos) : i.system.efectos ?? []));
-    const d = derivarRanger(this, { rol, origen, efectos: ef });
+    const d = derivarRanger(this, { rol, origen, efectos: [...ef, ...breves(this)] });
     for (const e in ESENCIAS) Object.assign(this.esencias[e], d.esencias[e], { quedan: d.puntos[e].quedan });
     this.defensa = d.defensas; this.ef = d.ef; this.armaduraTotal = d.armadura; this.ataques = d.ataques; this.acciones = d.acciones; this.mov = d.movimiento; this.recursoTabla = d.recurso;
     this.salud.max = d.saludMax; this.poder.max = d.poderMax; this.recurso.max = d.recursoMax;
     this.salud.value = Math.min(this.salud.value, this.salud.max); this.poder.value = Math.min(this.poder.value, this.poder.max); this.recurso.value = Math.min(this.recurso.value, this.recurso.max);
+    parar(this);
   }
 }
 
@@ -50,9 +58,9 @@ const habilidadesPNJ = () => lista(grupo({ hab: txt("might"), nombre: txt(), niv
 const cuerpo = (o = {}) => ({
   tamano: una(TAMANOS, o.tamano ?? "common"), salud: grupo({ value: mas(o.salud ?? 1), max: mas(o.salud ?? 1) }), movimiento: movimiento(o.mov ?? 30),
   defensas: grupo({ toughness: num(10), evasion: num(10), willpower: num(10), cleverness: num(10) }), habilidades: habilidadesPNJ(), pagina: mas(), resistencias: lista(txt()), inmunidades: lista(txt()),
-  descripcion: html(), notas: html(), notasDJ: html()
+  encuadre: encuadre(), descripcion: html(), notas: html(), notasDJ: html()
 });
-const conDefensas = s => { s.defensa = { ...s.defensas }; s.mov = { ...s.movimiento }; };
+const conDefensas = s => { s.ef = sumarEfectos(breves(s), true); s.defensa = Object.fromEntries(Object.entries(s.defensas).map(([k, v]) => [k, v + (s.ef[`defensa.${k}`] ?? 0) + (s.ef["defensa.todas"] ?? 0)])); s.mov = { ...s.movimiento }; parar(s); };
 
 class Amenaza extends TypeDataModel {
   static defineSchema() { return { ...cuerpo(), nivelAmenaza: mas(), idiomas: txt(), otraForma: txt(), crecido: si() }; }

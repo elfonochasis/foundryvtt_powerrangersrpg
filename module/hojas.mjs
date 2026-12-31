@@ -1,6 +1,7 @@
 import { ARMADURAS, CARGA, COLORES, DADOS, DEFENSAS, DISPONIBILIDAD, ESENCIAS, ESTADOS, HABILIDADES, ID, RIQUEZA, SIN_ESPECIALIDAD, TABLA_MEJORA, TAMANOS, TIPOS_DANO, habilidadesDe, icono } from "./config.mjs";
 import { crear, subirNivel } from "./creacion.mjs";
-import { reajustar } from "./combate.mjs";
+import { ayudar, esconderse, gastarAccion, reajustar, soltarse } from "./combate.mjs";
+import { encoger, encogerCampo, encuadrar, integrar } from "./imagen.mjs";
 import { cambiarForma, crearZord, explotar, llamarZord, muestraColor, separar } from "./maquinas.mjs";
 import { distanciaSalto } from "./reglas.mjs";
 import { atacar, probar, textoAlcance } from "./tiradas.mjs";
@@ -27,7 +28,7 @@ const Comun = Base => class extends HandlebarsApplicationMixin(Base) {
   async _prepareContext(o) { const c = await super._prepareContext(o), d = this.document; return Object.assign(c, { doc: d, source: d._source, system: d.system, editable: this.isEditable, edit: this.editando && this.isEditable, leer: !this.isEditable, esDJ: game.user.isGM }); }
   _onRender(c, o) {
     super._onRender(c, o);
-    const n = this.element.querySelector(".pr-nombre"); if (n) encoger(n);
+    const n = this.element.querySelector(".pr-nombre"); if (n) encoger(n); encogerCampo(this.element.querySelector(".pr-nombre-campo"));
     // «-3» o «+2» en un recurso suma o resta; un número a secas lo fija.
     for (const i of this.element.querySelectorAll("[data-delta]")) i.addEventListener("change", ev => {
       ev.stopPropagation(); ev.preventDefault(); const v = i.value.trim(), antes = foundry.utils.getProperty(this.document, i.dataset.delta) ?? 0, max = foundry.utils.getProperty(this.document, i.dataset.delta.replace(/value$/, "max")) ?? Infinity, n = /^[+-]\d+$/.test(v) ? antes + Number(v) : Number(v);
@@ -35,8 +36,6 @@ const Comun = Base => class extends HandlebarsApplicationMixin(Base) {
     });
   }
 };
-/** El nombre largo se encoge hasta caber; nunca se corta. */
-function encoger(n) { let s = Number(n.dataset.max ?? 92); const caja = n.parentElement; n.style.fontSize = `${s}px`; while (s > 26 && (n.scrollWidth > caja.clientWidth + 1 || n.offsetHeight > Number(n.dataset.alto ?? 190))) n.style.fontSize = `${(s -= 3)}px`; }
 
 /* ---------- Actores ---------- */
 class HojaActor extends Comun(ActorSheetV2) {
@@ -49,6 +48,7 @@ class HojaActor extends Comun(ActorSheetV2) {
       async borrar(_e, el) { const i = itemDe(this, el); if (i && await confirmar(t("Borrar.titulo"), t("Borrar.texto", { nombre: esc(i.name) }))) await i.delete(); },
       anadir(_e, el) { const type = el.dataset.tipo; this.document.createEmbeddedDocuments("Item", [{ name: t(`Item.${type}`), type, ...(type === "arma" && this.document.type !== "ranger" ? { system: { clase: "incorporada", dado: 1 } } : {}), ...(type === "arma" ? {} : {}) }]).then(([i]) => i?.sheet.render({ force: true })); },
       equipar(_e, el) { const i = itemDe(this, el); i?.update({ "system.equipada": !i.system.equipada }); },
+      quitarBreve(_e, el) { this.document.quitarTemporales(e => e.id === el.dataset.id); }, encuadreCero() { this.document.update({ "system.encuadre": { x: 0, y: 0, z: 100, espejo: false } }); },
       descansar() { this.document.descansar(); }, estado(_e, el) { this.document.poner(el.dataset.estado, !this.document.statuses.has(el.dataset.estado)); },
       marca(_e, el) { const r = el.dataset.ruta, n = Number(el.dataset.n), v = foundry.utils.getProperty(this.document, r); this.document.update({ [r]: v === n ? n - 1 : n }); },
       explotar() { explotar(this.document); }, forma() { cambiarForma(this.document); }, separar() { separar(this.document); },
@@ -60,6 +60,8 @@ class HojaActor extends Comun(ActorSheetV2) {
   };
   _onRender(c, o) {
     super._onRender(c, o);
+    const f = this.element.querySelector(".pr-figura"); integrar(f);
+    if (c.edit && f) encuadrar(f, this.document.system.encuadre, v => this.document.update({ "system.encuadre": v }));
     for (const x of this.element.querySelectorAll("[data-lista]")) x.addEventListener("change", ev => {
       ev.stopPropagation(); const [i, k] = x.dataset.lista.split("."), l = this.document.system.toObject().habilidades;
       l[i][k] = x.type === "checkbox" ? x.checked : x.dataset.num ? Number(x.value) : x.value; this.document.update({ "system.habilidades": l });
@@ -73,6 +75,7 @@ class HojaActor extends Comun(ActorSheetV2) {
       armas: a.de("arma").map(i => ({ i, id: i.id, dado: i.system.dado >= 0 ? `${["d20", "d2", "d4", "d6", "d8", "d10", "d12", "2d8", "3d6"][i.system.dado]}${i.system.especial ? "*" : ""}` : "", clase: i.system.clase, modos: i.system.modos.map((m, n) => ({ n, m, tipo: m.dano ? t(`Tipo.${m.tipo}`) : "", alcance: textoAlcance(a, m), escalon: flecha(m.escalon), defensa: t(`Defensa.${m.defensa}`), quedan: m.usos ? m.usos - m.gastados : null, agotado: m.usos > 0 && m.gastados >= m.usos })) })),
       defensas: Object.entries(ESENCIAS).map(([e, d]) => ({ d, e, nombre: t(`Defensa.${d}`), esencia: t(`Esencia.${e}`), v: s.defensa[d], base: s._source?.defensas?.[d] ?? s.defensas[d] })),
       estados: Object.keys(ESTADOS).filter(k => k !== "transformado").map(k => ({ k, n: t(`Estado.${k}`), img: icono(`estado-${k}`), on: a.statuses.has(k), regla: t(`EstadoRegla.${k}`) })),
+      breves: a.temporales.map(e => ({ id: e.id, n: e.nombre, regla: t(`Breve.${e.hasta}`) })), encuadre: { ...s.encuadre, zoom: s.encuadre.z / 100, lado: s.encuadre.espejo ? -1 : 1 },
       activos: a.listaEstados.filter(k => k in ESTADOS && k !== "transformado").map(k => ({ k, n: t(`Estado.${k}`), img: icono(`estado-${k}`), regla: t(`EstadoRegla.${k}`) })),
       tamanos: Object.fromEntries(Object.keys(TAMANOS).map(k => [k, t(`Tamano.${k}`)])), tamano: t(`Tamano.${s.tamano}`), tipos: TIPOS_DANO,
       mov: ["ground", "aerial", "swim"].filter(k => s.mov[k] > 0).map(k => ({ k, n: t(`Mov.${k}`), v: s.mov[k] })), descripcionRica: await rico(s.descripcion, a), notasRicas: await rico(s.notas, a), notasDJRicas: game.user.isGM ? await rico(s.notasDJ, a) : ""
@@ -92,7 +95,7 @@ export class HojaRanger extends HojaActor {
     classes: ["pr-ranger"], position: { width: 900, height: 940 },
     actions: {
       transformar() { this.document.transformar(); }, crear() { crear(this.document); }, subirNivel() { subirNivel(this.document); }, rasgo(_e, el) { usarRasgo(this.document, el.dataset.clave, Number(el.dataset.nivel)); },
-      historia(_e, el) { historia(Number(el.dataset.n)); }, defender() { this.document.poner("defendiendo", true); }, reajustar() { reajustar(this.document); }, llamarZord() { llamarZord(this.document); },
+      historia(_e, el) { historia(Number(el.dataset.n)); }, async defender() { await this.document.poner("defendiendo", true); await gastarAccion(this.document, "est"); }, esconderse(ev) { esconderse(this.document, { rapido: ev.shiftKey }); }, ayudar() { ayudar(this.document); }, soltarse() { soltarse(this.document); }, reajustar() { reajustar(this.document); }, llamarZord() { llamarZord(this.document); },
       crearZord() { crearZord(this.document); }, async abrirZord() { (await fromUuid(this.document.system.zord))?.sheet.render({ force: true }); }, soltarZord() { this.document.update({ "system.zord": "" }); },
       rango(_e, el) { const h = el.dataset.hab, n = Number(el.dataset.n), s = this.document.system.habilidades[h], v = s.rangos === n ? n - 1 : n; this.document.update({ [`system.habilidades.${h}.rangos`]: v }); },
       async especialidad(_e, el) { const h = el.dataset.hab, r = await dialogo(t("Especialidad.titulo", { hab: t(`Hab.${h}`) }), `<label class="pr-campo"><span>${t("Especialidad.nombre")}</span><input type="text" name="n" list="pr-esp" autofocus><datalist id="pr-esp">${t(`Especialidades.${h}`).split(",").map(x => `<option value="${esc(x.trim())}">`).join("")}</datalist></label>`, [boton("ok", "Anadir", "fa-plus", f => f.elements.n.value.trim(), { default: true })]); if (typeof r === "string" && r && r !== "ok") this.document.update({ [`system.habilidades.${h}.especialidades`]: [...this.document.system.habilidades[h].especialidades, r] }); },
@@ -107,7 +110,7 @@ export class HojaRanger extends HojaActor {
   async _prepareContext(o) {
     const c = await super._prepareContext(o), a = this.document, s = a.system, rol = a.rol, g = { mov: 0, est: 0, lib: 0, ...(a.getFlag(ID, "gastadas") ?? {}) }, zord = s.zord ? await fromUuid(s.zord) : null, brawn = s.habilidades.brawn.rangos;
     return Object.assign(c, {
-      rol, origen: a.origen, nueva: !rol && !a.origen, morfado: s.morfado, puntos: ajuste("historia"), poderMarcas: marcas(s.poder.value, s.poder.max), recursoMarcas: marcas(s.recurso.value, s.recurso.max), nombreRecurso: rol?.system.nombreRecurso ?? "",
+      rol, origen: a.origen, nueva: !rol && !a.origen, sujeto: a.statuses.has("agarrado"), morfado: s.morfado, puntos: ajuste("historia"), poderMarcas: marcas(s.poder.value, s.poder.max), recursoMarcas: marcas(s.recurso.value, s.recurso.max), nombreRecurso: rol?.system.nombreRecurso ?? "",
       esencias: Object.keys(ESENCIAS).map(e => ({ e, n: t(`Esencia.${e}`), en: e, ...s.esencias[e], pasa: s.esencias[e].quedan < 0, habs: habilidadesDe(e).map(h => { const x = s.habilidades[h], r = a.habilidad(h); return { h, n: t(`Hab.${h}`), rangos: x.rangos, dado: h === "conditioning" ? `+${x.rangos}` : x.rangos ? DADOS[x.rangos] : r.nivel ? "(d2)" : "d20", sin: !r.entrenada, fija: h === "conditioning", escala: [1, 2, 3, 4, 5, 6].map(n => ({ n, on: n <= x.rangos, d: h === "conditioning" ? `+${n}` : DADOS[n] })), esp: x.especialidades, puedeEsp: !SIN_ESPECIALIDAD.includes(h) && x.rangos > 0, extra: flecha(r.escalon), ventaja: r.ventaja, desglose: t("Hab.regla", { regla: t(`HabRegla.${h}`) }) }; }) })),
       acciones: ["mov", "est", "lib"].map(k => ({ k, n: t(`Accion.${k}`), marcas: Array.from({ length: s.acciones[k] }, (_, i) => ({ n: i + 1, on: i < g[k] })) })).filter(x => x.marcas.length), enCombate: !!game.combat?.combatants.some(x => x.actor === a),
       armaduras: Object.fromEntries(Object.entries(ARMADURAS).map(([k, n]) => [k, `${t(`Armadura.${k}`)} (+${n})`])), rasgosRol: (rol?.system.rasgos ?? []).filter(r => !["dote", "poderRed", "rasgoZord", "ataqueExtra"].includes(r.clave)).sort((x, y) => x.nivel - y.nivel).map(r => ({ ...r, tiene: r.nivel <= s.nivel, gastado: r.limite && a.usado(r.clave), activo: !!r.accion && r.nivel <= s.nivel })),

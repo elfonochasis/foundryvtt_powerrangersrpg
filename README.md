@@ -22,7 +22,7 @@ Cada commit en `main` publica una versión nueva y Foundry avisa de la actualiza
 
 ## Las ilustraciones del manual
 
-El sistema no las reparte. Si tienes el PDF, en **Configurar ajustes → Power Rangers RPG → Ilustraciones del manual** eliges el archivo y se recortan 27 retratos: los siete espectros, los zords y las amenazas. Tarda unos segundos, se hace en tu ordenador y sirve para todos tus mundos.
+El sistema no las reparte. Si tienes el PDF, en **Configurar ajustes → Power Rangers RPG → Ilustraciones del manual** eliges el archivo y salen 28 figuras sin fondo, con su ficha redonda para el mapa: los siete espectros, los zords y las amenazas. Tarda unos segundos, se hace en tu ordenador y sirve para todos tus mundos.
 
 ## La hoja
 
@@ -35,9 +35,13 @@ Una página con desplazamiento vertical. **Transformarse** la tiñe entera de tu
 - **Arrastra** habilidades, armas, rasgos y poderes a la barra de macros.
 - **Mayús+R** abre tu Ranger, **Alt+Mayús+T** lo transforma y **Mayús+M** abre la sala de mando.
 
+Tu imagen se integra sola: si tiene fondo transparente, la figura sale delante del estallido; si es una foto, llena el corte en diagonal. En edición se arrastra, se amplía y se voltea.
+
 ## Qué trae
 
 - **Tiradas:** escalera de dados con ↑ y ↓, ventaja y desventaja, especialidades, críticos, pifias, y repetir un 1 con un punto de historia.
+- **Turnos:** las acciones se apuntan solas y los efectos breves se ponen, cuentan y caducan sin tocar nada.
+- **Reacciones:** caídas, explosiones y poderes de área piden su tirada a cada afectado.
 - **Ataques:** contra la defensa del blanco marcado, con alcance, cobertura, tamaño, estados, daño doble o triple y botón para aplicarlo.
 - **Creación guiada** y subida de nivel, con los siete espectros hasta nivel 20.
 - **Zords:** se construyen a tu nivel, se llaman, se pilotan y se combinan. En la megaforma cada pieza lleva su salud.
@@ -71,6 +75,7 @@ El resto de sistemas y módulos está en el [recopilatorio](https://github.com/e
 ```
 npm install
 npm test
+AUDITAR=1 node tools/capturas.mjs   # busca texto cortado, montado o con poco contraste en todas las ventanas
 node tools/montar.mjs   # deja el paquete en dist/
 ```
 

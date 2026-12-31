@@ -9,5 +9,7 @@ Las reglas pasan pruebas automáticas con los ejemplos resueltos del manual, y l
 - [ ] Dos jugadores y director: daño y curas sobre fichas ajenas.
 - [ ] Combate de varios turnos: fin de Defender, aturdimiento y ¡Seguidme!
 - [ ] Combinar y separar zords. Hacer crecer una amenaza con su ficha en el mapa.
-- [ ] Importar las ilustraciones y verlas desde otro ordenador. El recorte sí se ha probado con el PDF, pero no la subida a Foundry.
+- [ ] Ataques de área: que proponga a quien pilla. Explosión de un vehículo con fichas alrededor.
+- [ ] Encuadrar una imagen arrastrando y con la rueda, con PNG transparente y con foto.
+- [ ] Importar las ilustraciones y verlas desde otro ordenador. La extracción sí se ha probado con el PDF, pero no la subida a Foundry.
 - [ ] Arrastrar a la barra de macros.

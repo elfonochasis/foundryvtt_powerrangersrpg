@@ -385,14 +385,18 @@
       "pifia": "Pifia",
       "sinTirar": "Fallo automático: la escalera no da para más",
       "auto": "Éxito automático si prefieres no tirar",
-      "pilota": "Conduce {quien}"
+      "pilota": "Conduce {quien}",
+      "rodeado": "En combate y sin atacar: ↓{n} por los enemigos al lado (163)",
+      "segun": "Si viene al caso"
     },
     "Mod": {
       "propio": "Propios",
       "situacion": "Situación",
       "dote": "Dotes",
       "eureka": "¡Eureka!",
-      "sinEntrenar": "Sin entrenar"
+      "sinEntrenar": "Sin entrenar",
+      "rodeado": "Enemigos al lado",
+      "inspirado": "Inspiración"
     },
     "Ataque": {
       "golpePoder": "Golpe de poder",
@@ -424,7 +428,8 @@
       "debil": {
         "derrota": "¡Punto débil! Queda destruido.",
         "aviso": "¡Punto débil! Pierde la facultad indicada en su ficha."
-      }
+      },
+      "enArea": "También en el área ({area})"
     },
     "Motivo": {
       "tamano": "Tamaño",
@@ -445,7 +450,11 @@
       "objetivoOculto": "No lo ves",
       "resistencia": "Resistencia",
       "defendiendo": "Se defiende",
-      "dote": "Dote"
+      "dote": "Dote",
+      "asustado": "Asustado",
+      "lejosCuerpo": "Fuera de tu alcance: muévete",
+      "ayuda": "Un compañero lo distrae",
+      "cancion": "Primer ataque del asalto"
     },
     "Arma": {
       "aturde": "aturde {n}",
@@ -502,9 +511,9 @@
       "temporal": "+{n} de salud temporal: {quien}",
       "nadie": "No hay compañeros transformados",
       "historia": "+1 punto de historia para el equipo",
-      "repetir": "Vuelve a tirar ese dado y quédate con lo nuevo",
+      "repetir": "Tu próximo «Repetir un 1» no cuesta punto de historia",
       "ventaja": "Ventaja en tu próxima prueba de {que}",
-      "restar": "Resta {n} al resultado del ataque",
+      "restar": "−{n} a los ataques contra ti",
       "sumar": "+{n} a Evasión hasta tu próximo turno",
       "sinDado": "No tienes dado de {hab}",
       "remate": "Remate: {n} contra Dureza o Evasión",
@@ -522,7 +531,21 @@
       "escudoTexto": "+2 a Dureza hasta volver a tu forma normal",
       "sinZord": "Marca un zord o asigna el tuyo",
       "repara": "Repara {n}: {quien}",
-      "costa": "Se activa al llegar a 0 de salud transformado"
+      "costa": "Se activa al llegar a 0 de salud transformado",
+      "conQue": "Con qué arma",
+      "marcaAliado": "Marca antes a un compañero",
+      "marcaVictimas": "Marca a quienes afecte",
+      "animo": "Corazón del equipo",
+      "animado": "{quien}: ↑{n} en su próxima tirada",
+      "inspirado": "Inspiración",
+      "inspirar": "{quien} suma 1d{n} a su próxima tirada",
+      "infusion": "Infusión de poder",
+      "lider": "Líder radiante",
+      "resistir": "Corazón justo",
+      "resiste": "Resistencia: {tipo}, hasta el final de tu próximo turno",
+      "juntar": "¡Juntémoslas!",
+      "juntarTexto": "Quien participe pone 1 de poder y suma 1 de daño. Tenéis que estar al lado.",
+      "combinada": "Arma combinada"
     },
     "Tabla": {
       "armaUnica": "Tira 1d4 por columna en la tabla 4-4 (pág. 44) y ajusta tu arma única."
@@ -534,12 +557,12 @@
       "normal": "Vuelve a su forma normal",
       "derrota": "Derrotado",
       "costa": "¡A toda costa!",
-      "explota": "Explota"
+      "explota": "Explota",
+      "estrella": "Se estrella, pero no explota"
     },
     "CaidaLibre": {
       "titulo": "Caída",
       "texto": "Caída de {pies} pies. Atletismo o Acrobacias para rodar y sufrir la mitad.",
-      "uno": "{nombre}: {n} de daño (DIF {dif})",
       "nada": "{nombre}: sin daño"
     },
     "Descanso": {
@@ -766,13 +789,14 @@
     "Arte": {
       "menu": "Ilustraciones del manual",
       "boton": "Importar desde tu PDF",
-      "pista": "Recorta los retratos de tu propio PDF del manual básico y los guarda en tu carpeta de datos. No salen de tu equipo.",
-      "texto": "Elige tu PDF del manual básico ({n} páginas). Los recortes se hacen en este ordenador y se guardan en la carpeta de datos, para todos tus mundos.",
+      "pista": "Saca las figuras de tu propio PDF del manual básico, sin fondo, con una ficha redonda para el mapa. Se guardan en tu carpeta de datos y no salen de tu equipo.",
+      "texto": "Elige tu PDF del manual básico ({n} páginas). Las figuras se sacan en este ordenador y se guardan en la carpeta de datos, para todos tus mundos.",
       "archivo": "Archivo PDF",
       "abriendo": "Abriendo el manual",
       "noEs": "{nombre} no parece el manual: se esperaban {n} páginas.",
       "listo": "{n} ilustraciones listas. Los demás las verán al recargar.",
-      "error": "No se pudo guardar {nombre}. Comprueba que puedes subir archivos."
+      "error": "No se pudo guardar {nombre}. Comprueba que puedes subir archivos.",
+      "renovar": "Power Rangers RPG: las ilustraciones del manual ahora salen recortadas y con ficha redonda. Vuelve a importarlas desde los ajustes del sistema."
     },
     "Ajuste": {
       "exigirMorfado": "Exigir la transformación para las armas de poder",
@@ -780,7 +804,9 @@
       "historiaAuto": "Puntos de historia automáticos",
       "historiaAutoPista": "Las pifias de los jugadores dan un punto al equipo y los críticos de las amenazas, uno a quien dirige (90-91).",
       "avisoTurno": "Avisarme cuando me toque",
-      "avisoTurnoPista": "Muestra un aviso al empezar tu turno."
+      "avisoTurnoPista": "Muestra un aviso al empezar tu turno.",
+      "accionesAuto": "Gastar acciones solo",
+      "accionesAutoPista": "En tu turno, atacar, defenderte, transformarte y los rasgos que dicen «acción estándar» o «acción libre» se apuntan en la hoja. Si no quedaban, avisa sin impedirlo (157)."
     },
     "Tecla": {
       "hoja": "Abrir mi Ranger",
@@ -819,7 +845,53 @@
       "sinLider": "Hace falta en el combate alguien con «¡Seguidme!».",
       "sinSeleccion": "Selecciona alguna ficha.",
       "sinCargas": "Comunicador sin cargas: 8 horas para recargar.",
-      "turno": "¡Te toca, {nombre}!"
+      "turno": "¡Te toca, {nombre}!",
+      "sinAcciones": "No te quedaban acciones de ese tipo: {accion}.",
+      "marcaAyuda": "Marca a un compañero o al enemigo que quieres distraer.",
+      "sinArma": "No llevas equipada un arma que sirva para eso."
+    },
+    "Quitar": "Quitar",
+    "Llegada": {
+      "titulo": "¡{nombre} llega!",
+      "texto": "Ya puede actuar en este asalto."
+    },
+    "Esconderse": {
+      "boton": "Esconderse",
+      "titulo": "Entre las sombras",
+      "motivo": "Esconderse",
+      "texto": "Mientras nadie te vea atacas con ventaja, y quien te ataque sufre desventaja. Atacar te delata.",
+      "dif": "Alerta DIF {n} para encontrarte"
+    },
+    "Ayudar": {
+      "boton": "Ayudar",
+      "titulo": "Echar una mano",
+      "contra": "Distraído",
+      "pista": "Marca a un compañero para darle ↑1 en su próxima tirada, o a un enemigo a tu alcance para que el primer ataque contra él tenga ventaja (163).",
+      "amigo": "{nombre} tiene ↑1 en su próxima tirada.",
+      "enemigo": "El próximo ataque contra {nombre} tiene ventaja."
+    },
+    "Soltarse": {
+      "boton": "Soltarse",
+      "titulo": "Soltarse"
+    },
+    "Breve": {
+      "prueba": "Vale para la próxima tirada. Pulsa para quitarlo.",
+      "golpe": "Vale contra el próximo ataque. Pulsa para quitarlo.",
+      "turno": "Hasta tu próximo turno. Pulsa para quitarlo.",
+      "asalto": "Hasta el final del próximo asalto. Pulsa para quitarlo.",
+      "escena": "Hasta el final de la escena. Pulsa para quitarlo."
+    },
+    "Reaccion": {
+      "encaja": "Lo encaja",
+      "dano": "{n} de daño",
+      "nada": "sin daño",
+      "encajar": "Encajar",
+      "todos": "Tirar por las amenazas"
+    },
+    "Encuadre": {
+      "ayuda": "Arrastra la imagen para colocarla y usa la rueda para ampliarla.",
+      "espejo": "Voltear",
+      "cero": "Recolocar"
     }
   },
   "TYPES": {

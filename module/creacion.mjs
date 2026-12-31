@@ -1,6 +1,6 @@
 /** Creación guiada (13-19): origen, espectro, influencias y esencias. Reparte sola lo que viene fijado. */
 import { ESENCIAS, HABILIDADES, ID, SIN_ESPECIALIDAD } from "./config.mjs";
-import { retratoDeRol } from "./arte.mjs";
+import { esNuestra, retratoDeRol } from "./arte.mjs";
 import { docsDe } from "./maquinas.mjs";
 import { avisar, nota, t } from "./util.mjs";
 
@@ -56,7 +56,7 @@ export class Creacion extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const h of O.system.habilidades) hab[h] = { rangos: 1, gratis: 1 };
     R.system.entrenamiento.forEach((x, i) => { const h = e.entrena[i] ?? x.opciones.split("|")[0]; hab[h].rangos += x.rangos; hab[h].gratis += x.rangos; });
     const c = { "system.concepto": e.concepto, "system.mejoraOrigen": e.mejora, "system.nivel": 1, "system.armadura": R.system.armaduras.at(-1) };
-    const foto = a.img.startsWith(`systems/${ID}/`) ? retratoDeRol(R.system.clave) : null; if (foto) Object.assign(c, { img: foto, "prototypeToken.texture.src": foto });
+    const foto = esNuestra(a.img) || a.img.startsWith(`${ID}-manual/`) ? retratoDeRol(R.system.clave) : null; if (foto) Object.assign(c, foto);
     for (const k in e.puntos) c[`system.esencias.${k}`] = { puntos: e.puntos[k], ajuste: 0, perdida: 0 };
     for (const h in hab) c[`system.habilidades.${h}`] = { ...hab[h], escalon: 0, especialidades: [] };
     const fuera = a.items.filter(i => ["rol", "origen", "influencia"].includes(i.type) || i.getFlag(ID, "creacion")).map(i => i.id); if (fuera.length) await a.deleteEmbeddedDocuments("Item", fuera);

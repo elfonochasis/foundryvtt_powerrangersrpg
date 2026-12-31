@@ -1,6 +1,7 @@
 /** Zords, megaformas, vehículos y amenazas que crecen. */
 import { COLORES, CRECIMIENTO, EQUIPOS_ZORD, EXPLOSIONES, ID, RASGOS_MEGAFORMA, RASGO_COLOR, TAMANOS } from "./config.mjs";
 import { construirMegaforma, construirZord } from "./reglas.mjs";
+import { cercanas } from "./mapa.mjs";
 import { avisar, boton, dialogo, esc, nota, pedir, pintar, t, tirar } from "./util.mjs";
 
 const pack = n => game.packs.get(`${ID}.${n}`);
@@ -37,7 +38,8 @@ export async function llamarZord(ranger) {
   const z = ranger.system.zord ? await fromUuid(ranger.system.zord) : null; if (!z) return avisar("Aviso.sinZord");
   if (z.system.enReparacion) return avisar("Aviso.enReparacion", { nombre: z.name });
   const r = await tirar("3d2"); let n = r.total; if (ranger.efecto("zordRapido")) n = Math.ceil(n / 2); n = Math.max(1, n + ranger.efecto("llegada"));
-  return nota(ranger, t("Zord.llamada", { nombre: z.name }), t("Zord.llamadaTexto"), { img: z.img, resultado: t("Zord.llega", { n, asalto: game.combat ? t("Zord.asalto", { n: game.combat.round + n }) : "" }), rolls: [r], pagina: 135 });
+  if (game.combat?.started) await pedir("llegada", { nombre: z.name, img: z.miniatura, ronda: game.combat.round + n });
+  return nota(ranger, t("Zord.llamada", { nombre: z.name }), t("Zord.llamadaTexto"), { img: z.miniatura, resultado: t("Zord.llega", { n, asalto: game.combat ? t("Zord.asalto", { n: game.combat.round + n }) : "" }), rolls: [r], pagina: 135 });
 }
 
 /* ---------- Megaforma ---------- */
@@ -54,6 +56,7 @@ export async function combinar(zords) {
   for (const e of m.especiales) items.push({ name: t(`Mega.especial.${e.tipo}`), type: "arma", system: { clase: "incorporada", dado: Math.max(1, hab.driving?.nivel ?? 1), manos: 0, modos: [{ nombre: t(`Mega.especial.${e.tipo}`), habilidad: e.tipo === "ranged" ? "targeting" : "might", distancia: e.tipo === "ranged", multiplo: 1, alcance: e.tipo === "ranged" ? 100 : 40, maximo: e.tipo === "ranged" ? 240 : 0, dano: e.dano, tipo: "energy", defensa: e.tipo === "ranged" ? "evasion" : "toughness", usos: e.usos }] } });
   const rolls = []; let listo = 0; for (const z of zords) { const f = z.system.rasgosClave.filter(k => k === "fastModulation").length, d = ["d6", "d4", "d2"][f], r = await tirar(d ? `1${d} + 1` : "2"); rolls.push(r); listo = Math.max(listo, r.total); }
   const a = await Actor.implementation.create({ name: t("Mega.nombre"), type: "megaforma", img: zords[0].img, items, system: { tamano: "towering", strength: m.strength, speed: m.speed, armadura: m.armadura, defensas: { toughness: m.toughness, evasion: m.evasion, willpower: 10, cleverness: 10 }, movimiento: { ground: m.mov, aerial: 0, swim: 0 }, habilidades: Object.values(hab), piezas: zords.map((z, i) => ({ uuid: z.uuid, nombre: z.name, img: z.img, color: z.system.color, rasgos: z.system.megaforma.map(k => t(`Mega.rasgo.${k}`)).join(", "), salud: { max: m.salud[i], value: Math.max(1, m.salud[i] - (z.system.salud.max - z.system.salud.value)) } })) } });
+  if (game.combat?.started) await pedir("llegada", { nombre: a.name, img: a.miniatura, ronda: game.combat.round + listo });
   await nota(null, t("Mega.lista"), t("Mega.listaTexto"), { resultado: t("Mega.asaltos", { n: listo }), rolls, pagina: 139 }); a.sheet?.render({ force: true }); return a;
 }
 /** Al separarse, cada zord se queda con el daño de su pieza. */
@@ -66,6 +69,8 @@ export async function separar(mega) {
 /** Explosión según el tamaño (177). */
 export async function explotar(v) {
   const [f, radio] = EXPLOSIONES(TAMANOS[v.system.tamano].orden), r = await tirar(f);
+  const k = v.getActiveTokens?.()[0], l = k ? cercanas(k, radio || Infinity).map(x => x.actor).filter(a => a !== v) : [];
+  if (l.length) { const { pedirReaccion } = await import("./reacciones.mjs"); return pedirReaccion({ titulo: t("Explosion.titulo"), texto: t("Explosion.dano", { n: r.total, radio: radio ? t("Explosion.pies", { n: radio }) : t("Explosion.todo") }), victimas: l.map(actor => ({ actor, n: r.total })), dif: 14, habs: ["athletics", "acrobatics"], modo: "mitad", tipo: "fire", pagina: 177, actor: v }); }
   return nota(v, t("Explosion.titulo"), t("Explosion.texto"), { resultado: t("Explosion.dano", { n: r.total, radio: radio ? t("Explosion.pies", { n: radio }) : t("Explosion.todo") }), rolls: [r], pagina: 177 });
 }
 

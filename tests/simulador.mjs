@@ -71,7 +71,7 @@ class Actor extends Documento {
   async createEmbeddedDocuments(_, l) { const r = l.map(i => this.#mete({ ...clon(i), _id: undefined })); this.preparar(); return r; }
   async updateEmbeddedDocuments(_, l) { for (const { _id, ...d } of l) await this.items.get(_id).update(d); }
   async deleteEmbeddedDocuments(_, l) { for (const i of l) if (!this.items.delete(i)) throw new Error("no existe"); this.preparar(); }
-  async toggleStatusEffect(s, { active }) { active ? this.statuses.add(s) : this.statuses.delete(s); }
+  async toggleStatusEffect(s, { active }) { active ? this.statuses.add(s) : this.statuses.delete(s); this.preparar(); }
   static get implementation() { return CONFIG.Actor.documentClass; } static async create(d) { return new CONFIG.Actor.documentClass(d); }
   _onUpdate() {} async _preUpdate() {} async _preCreate() {}
 }
@@ -149,7 +149,7 @@ export async function cargar() {
     game.packs.set(`powerrangersrpg.${p}`, { index: docs, getDocuments: async () => docs, getIndex: async () => docs, getDocument: async i => docs.find(d => d.id === i) });
   }
   const mod = n => import(`../module/${n}.mjs`);
-  return Object.assign({}, ...await Promise.all(["config", "reglas", "util", "documentos", "tiradas", "usos", "combate", "maquinas", "creacion", "panel", "hojas"].map(mod)));
+  return Object.assign({}, ...await Promise.all(["config", "reglas", "util", "documentos", "tiradas", "usos", "combate", "maquinas", "creacion", "reacciones", "panel", "hojas"].map(mod)));
 }
 export const como = comoUsuario;
 export const esperar = async () => { while (simulador.pendiente.length) await simulador.pendiente.shift(); };

@@ -55,6 +55,7 @@ export function contextoAtaque({ distancia = false, a = [], d = [], tamA = "comm
   if (tiene(a, "tumbado") && !distancia) esc(-1, "tumbado");
   if (tiene(a, "agarrado")) menos("agarrado");
   if (tiene(a, "impedido")) esc(-1, "impedido");
+  if (tiene(a, "asustado")) esc(-2, "asustado");
   if (tiene(d, "tumbado")) distancia ? menos("objetivoTumbado") : mas("objetivoTumbado");
   if (tiene(d, "retenido", "aturdido", "cegado", "inconsciente", "dormido")) mas("objetivoIndefenso");
   if (tiene(d, "inconsciente", "dormido")) r.criticoSeguro = true;
@@ -66,6 +67,21 @@ export function contextoAtaque({ distancia = false, a = [], d = [], tamA = "comm
   if (tiene(d, "defendiendo")) { if (r.desventaja) esc(-1, "defendiendo"); else menos("defendiendo"); } // Con desventaja previa, además baja un escalón (162).
   return r;
 }
+
+/** El tamaño de un ataque de área es el de lo que ocupa (164, tabla 10-1): 20×20 pies cuentan como gigantesco. */
+export const tamanoArea = lado => ["small", "common", "large", "huge", "gigantic", "towering", "titanic"][limitar(Math.round(lado / 5), 0, 6)];
+/** «20×20 ft» o «radio 20 ft»: el lado que cubre. */
+export function ladoArea(texto) { const m = String(texto ?? "").match(/\d+/); return m ? Number(m[0]) * (/radio/i.test(texto) ? 2 : 1) : 0; }
+/** Lo que duele tras tirar para evitarlo. Caída (183): mitad, otra vez con un crítico, y el doble con pifia. */
+export function danoTrasReaccion(n, modo, l) {
+  if (!l) return n;
+  if (l.pifia && modo === "caida") return n * 2;
+  if (!l.exito) return n;
+  if (modo === "todo") return 0;
+  const m = Math.ceil(n / 2); return modo === "caida" && l.critico ? Math.ceil(m / 2) : m;
+}
+/** Efectos de duración corta que valen para esa tirada. */
+export const sirvePara = (clave, claves) => { const [q, k] = clave.split("."); return ["escalon", "ventaja", "repetir", "dado"].includes(q) && claves.includes(k); };
 
 /** Acciones por turno según Velocidad (157). */
 export const accionesPorTurno = v => (v <= 0 ? { mov: 0, est: 0, lib: 0 } : v === 1 ? { mov: 1, est: 0, lib: 0 } : { mov: 1, est: 1, lib: Math.max(0, v - 2) });
@@ -92,7 +108,7 @@ export function derivarRanger(s, { rol = null, origen = null, efectos = [] } = {
     r.esencias[e] = { total, actual: Math.max(0, total - s.esencias[e].perdida), rol: sub[e] };
     const gastado = Object.entries(HABILIDADES).filter(([, x]) => x === e).reduce((t, [h]) => t + s.habilidades[h].rangos + s.habilidades[h].especialidades.length - s.habilidades[h].gratis, 0);
     r.puntos[e] = { total, gastado, quedan: total - gastado };
-    r.defensas[d] = 10 + r.esencias[e].actual + s.defensas[d] + (ef[`defensa.${d}`] ?? 0);
+    r.defensas[d] = 10 + r.esencias[e].actual + s.defensas[d] + (ef[`defensa.${d}`] ?? 0) + (ef["defensa.todas"] ?? 0);
   }
   const armadura = s.morfado ? (ARMADURAS[s.armadura] ?? 0) + (ef.armadura ?? 0) : 0;
   r.armadura = armadura; r.defensas.toughness += armadura;

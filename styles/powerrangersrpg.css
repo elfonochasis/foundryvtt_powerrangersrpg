@@ -17,7 +17,7 @@
 .pr-c-black { --e: #343a49; --c: #e0a92a; --o: #0b0b0d; --sobre: #14110a; --letra: #7a5600; }
 .pr-c-yellow { --c: #ffc814; --o: #4a3000; --sobre: #1d1500; --letra: #7d5a00; }
 .pr-c-pink { --c: #ff4fa3; --o: #520630; --sobre: #22000f; --letra: #b3175f; }
-.pr-c-green { --c: #12a150; --o: #022a14; --sobre: #fff; --letra: #0a6e35; }
+.pr-c-green { --c: #0d8541; --o: #022a14; --sobre: #fff; --letra: #0a6e35; }
 .pr-c-white { --e: #b9c8ea; --c: #dfe7f5; --o: #35446b; --sobre: #10182e; --letra: #3b4c78; }
 
 /* ---------- Ventana ---------- */
@@ -28,7 +28,7 @@
 .powerrangersrpg [data-application-part="cuerpo"] { flex: 1; overflow: hidden auto; height: 100%; }
 .pr-lienzo { position: relative; container-type: inline-size; min-height: 100%; padding-bottom: 28px; overflow-x: clip; }
 .powerrangersrpg [hidden] { display: none !important; }
-.powerrangersrpg :where(h1, h2, h3, h4, p, ul, ol, dl, dd, dt, figure, fieldset, li) { margin: 0; padding: 0; border: 0; color: inherit; text-shadow: none; }
+.powerrangersrpg :where(h1, h2, h3, h4, p, ul, ol, dl, dd, dt, figure, fieldset, legend, label, small, strong, em, li) { margin: 0; padding: 0; border: 0; color: inherit; text-shadow: none; }
 .powerrangersrpg :where(ul, ol) { list-style: none; }
 .powerrangersrpg :where(img) { border: 0; }
 .powerrangersrpg :where(*) { box-sizing: border-box; }
@@ -48,14 +48,25 @@
 .pr-estallido::after { content: ""; position: absolute; inset: 0; background: url("../assets/arte/estallido.webp") 60% 40% / cover no-repeat; mix-blend-mode: color-dodge; opacity: .42; }
 .morfado .pr-estallido { clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%); background: linear-gradient(105deg, var(--o) -12%, var(--e, var(--c)) 46%); }
 .civil .pr-heroe::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at center, #c3ccde 1.6px, transparent 1.9px) 0 0 / 11px 11px; mask-image: linear-gradient(115deg, #000, transparent 60%); }
-.pr-corte { position: absolute; top: 0; right: 0; bottom: -20px; width: 58%; clip-path: polygon(34% 0, 100% 0, 100% 90%, 5% 100%); }
-.pr-corte::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, color-mix(in oklab, var(--o) 78%, transparent)); z-index: 1; pointer-events: none; }
-.pr-retrato { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; cursor: pointer; max-width: none; }
-.pr-retrato[src$=".svg"] { object-fit: contain; object-position: 74% 40%; padding: 34px 26px 74px 110px; opacity: .9; }
+/* ---------- La figura: cómo entra cada retrato en la escena ----------
+   silueta: icono del sistema, suelto. recorte: dibujo sin fondo, de pie delante del estallido. foto: imagen rectangular, que llena el corte. */
+.pr-figura { position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; width: 60%; }
+.pr-marco { position: absolute; inset: 0; }
+.powerrangersrpg .pr-retrato { display: block; width: 100%; height: 100%; max-width: none; border: 0; cursor: pointer; object-fit: contain; object-position: 100% 100%; transform-origin: 60% 60%; transform: translate(calc(var(--ix, 0) * 1%), calc(var(--iy, 0) * 1%)) scale(var(--iz, 1)) scaleX(var(--iv, 1)); }
+.moviendo .pr-retrato { cursor: grab; } .moviendo { touch-action: none; } .moviendo:active .pr-retrato { cursor: grabbing; }
+.recorte .pr-marco { inset: 14px -6px -40px 0; } .recorte .pr-retrato { filter: drop-shadow(-7px 7px 0 color-mix(in oklab, var(--o), transparent 25%)); }
+.silueta .pr-marco { inset: 34px 30px 44px 60px; } .silueta .pr-retrato { filter: drop-shadow(-9px 9px 0 color-mix(in oklab, var(--o), transparent 10%)); object-position: 70% 50%; }
+.foto { bottom: -20px; filter: drop-shadow(-8px 0 0 #fff); }
+.foto .pr-marco { clip-path: polygon(34% 0, 100% 0, 100% 90%, 5% 100%); overflow: hidden; }
+.foto .pr-retrato { object-fit: cover; object-position: calc(50% - var(--ix, 0) * 1%) calc(18% - var(--iy, 0) * 1%); transform-origin: 50% 30%; transform: scale(max(1, var(--iz, 1))) scaleX(var(--iv, 1)); }
+.foto .pr-marco::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, color-mix(in oklab, var(--e, var(--c)), transparent 25%) 18%, transparent 48%), linear-gradient(transparent 55%, color-mix(in oklab, var(--o), transparent 22%)); pointer-events: none; }
+.pr-encuadre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 24px 0; font-size: 14px; color: var(--suave); }
+.pr-encuadre label { display: flex; align-items: center; gap: 6px; color: var(--tinta); font-weight: 600; }
+.powerrangersrpg .pr-encuadre button { border-bottom: 2px solid currentColor; color: var(--tinta); }
 .pr-rotulo { position: absolute; left: 26px; right: 20px; bottom: 34px; z-index: 2; transform: rotate(-4deg); transform-origin: 0 100%; pointer-events: none; }
 .pr-rotulo > * { pointer-events: auto; }
-.pr-ante { font: italic 600 20px/1.1 var(--titulo); color: var(--letra); }
-.morfado .pr-ante { color: #fff; text-shadow: 0 1px 3px #000a; }
+.pr-ante { display: table; padding: 4px 12px 5px 8px; font: italic 600 20px/1.1 var(--titulo); color: var(--letra); background: var(--papel); }
+.morfado .pr-ante, .pr-coloso .pr-ante { background: #0c1020; color: #fff; }
 .pr-ante span::before { content: "/ "; }
 .pr-nombre-caja { max-width: 100%; }
 .powerrangersrpg .pr-nombre { display: inline-block; max-width: 100%; font: italic 900 96px/.86 var(--titulo); letter-spacing: -.02em; color: #fff; paint-order: stroke fill; -webkit-text-stroke: 10px var(--tinta); padding: 6px 12px 10px 4px; overflow-wrap: anywhere; text-wrap: balance; }
@@ -106,14 +117,15 @@
 .powerrangersrpg .window-content .pr-datos select { width: 156px; height: 30px; }
 .pr-datos.claro { padding: 10px 0; }
 .pr-activos { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 24px 0; }
-.pr-activos span { display: inline-flex; gap: 6px; align-items: center; background: #ffe169; color: #241c00; font-weight: 700; padding: 3px 12px 3px 4px; }
+.powerrangersrpg .pr-activos button { display: inline-flex; gap: 6px; align-items: center; background: #ffe169; color: #241c00; font-weight: 700; padding: 3px 12px 3px 4px; }
 .pr-activos img { width: 26px; height: 26px; }
+.powerrangersrpg .pr-activos button:hover { background: var(--tinta); color: var(--papel); } .powerrangersrpg .pr-activos .breve { background: #c9f3ff; color: #06303d; padding: 3px 12px; min-height: 32px; }
 
 .pr-atajos { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 24px 4px; align-items: center; }
 .powerrangersrpg .pr-atajos > button, .powerrangersrpg .pr-boton { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 14px; background: #fff; color: var(--tinta); border: 2px solid var(--tinta); }
 .powerrangersrpg .pr-atajos > button:hover, .powerrangersrpg .pr-boton:hover { background: var(--tinta); color: #fff; }
 .powerrangersrpg .pr-atajos > button.on, .powerrangersrpg .pr-boton.fuerte { background: var(--c); color: var(--sobre); }
-.powerrangersrpg .pr-atajos .pr-editar { margin-left: auto; }
+.powerrangersrpg .pr-atajos .pr-editar { margin-left: auto; } .powerrangersrpg .pr-atajos .pr-editar.on { background: var(--tinta); color: var(--papel); }
 .pr-acciones { display: flex; flex-wrap: wrap; gap: 4px 16px; flex-basis: 100%; padding-bottom: 6px; }
 .pr-acciones div { display: flex; align-items: center; gap: 5px; font-weight: 600; }
 .powerrangersrpg .pr-acciones button { width: 30px; height: 28px; background: var(--c); border: 2px solid var(--tinta); }
@@ -121,7 +133,7 @@
 
 .pr-ajustes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 12px; padding: 14px 24px; align-items: end; }
 .pr-ajustes label > span, .pr-campo > span { display: block; font-size: 13px; font-weight: 600; color: var(--suave); margin-bottom: 2px; }
-.pr-ajustes .ancho { grid-column: 1 / -1; }
+.pr-ajustes .ancho { grid-column: 1 / -1; } .pr-ajustes .doble { grid-column: span 2; }
 .powerrangersrpg .pr-ajustes .pr-boton { justify-content: center; min-height: 32px; }
 
 /* ---------- Esencias: cifra enorme y escalera de dados ---------- */
@@ -232,8 +244,13 @@
 .pr-hostil .pr-heroe { height: 330px; background: #12071f; }
 .pr-interferencia { position: absolute; inset: 0 0 -30px; background: linear-gradient(80deg, #9be22b, #6a1fb0 55%, #1c0733); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 88%); }
 .pr-interferencia::after { content: ""; position: absolute; inset: 0; background: url("../assets/arte/interferencia.webp") center / cover no-repeat; mix-blend-mode: hard-light; opacity: .75; }
-.pr-hostil .pr-corte { left: 0; right: auto; width: 60%; clip-path: polygon(0 0, 66% 0, 96% 100%, 0 90%); }
-.pr-hostil .pr-retrato[src$=".svg"] { padding: 24px 150px 70px 30px; object-position: 30% 40%; }
+.pr-hostil .pr-figura { right: auto; left: 0; width: 62%; }
+.pr-hostil .pr-retrato { object-position: 0 100%; transform-origin: 40% 60%; }
+.pr-hostil .recorte .pr-marco { inset: 10px 0 -34px -4px; } .pr-hostil .recorte .pr-retrato { filter: drop-shadow(7px 7px 0 #12071fd0); }
+.pr-hostil .silueta .pr-marco { inset: 26px 90px 50px 26px; } .pr-hostil .silueta .pr-retrato { filter: drop-shadow(9px 9px 0 #12071f); object-position: 20% 50%; }
+.pr-hostil .foto { filter: drop-shadow(8px 0 0 var(--c)); } .pr-hostil .foto .pr-marco { clip-path: polygon(0 0, 66% 0, 95% 100%, 0 90%); }
+.pr-hostil .foto .pr-retrato { object-position: calc(50% - var(--ix, 0) * 1%) calc(18% - var(--iy, 0) * 1%); transform-origin: 50% 30%; }
+.pr-hostil .foto .pr-marco::after { background: linear-gradient(260deg, #6a1fb0cc 16%, transparent 46%), linear-gradient(transparent 60%, #12071fcc), repeating-linear-gradient(0deg, #12071f38 0 1px, transparent 1px 4px); }
 .pr-amenaza-nivel { position: absolute; right: 26px; top: 10px; text-align: right; color: #fff; z-index: 2; }
 .pr-amenaza-nivel b { display: block; font: italic 900 178px/.78 var(--titulo); letter-spacing: -.06em; color: #fff; -webkit-text-stroke: 10px #12071f; paint-order: stroke fill; padding-right: 14px; }
 .pr-amenaza-nivel span { font: italic 600 18px/1.4 var(--titulo); text-shadow: 0 1px 4px #000; }
@@ -243,6 +260,7 @@
 .powerrangersrpg .pr-hostil .pr-pulso .pr-palanca { position: static; margin-left: auto; font-size: 19px; padding: 9px 26px 10px 18px; }
 .pr-hostil .pr-defensas { background: linear-gradient(#0c0416 26px, transparent 26px); }
 .pr-hostil .pr-hoja-defensa:nth-child(even) { background: #5d2a99; color: #fff; }
+.powerrangersrpg .pr-hostil .pr-quitar { color: #ffab9e; }
 .pr-hostil .pr-arsenal { background: #0c0416; }
 .powerrangersrpg .pr-hostil :is(.pr-atajos > button, .pr-boton, .pr-ficha) { background: transparent; color: var(--tinta); border-color: var(--linea); }
 .powerrangersrpg .pr-hostil :is(.pr-atajos > button, .pr-boton, button.pr-ficha):hover { background: var(--c); color: var(--sobre); }
@@ -256,18 +274,20 @@
 /* ---------- Colosos: la ciudad da la escala ---------- */
 .pr-coloso { --sobre: #fff; --letra: color-mix(in oklab, var(--c), #131829 45%); }
 .pr-coloso .pr-heroe { height: 430px; background: linear-gradient(#ffb35c, #ff7a59 38%, #7b4a9c 78%, #35265e); overflow: hidden; }
-.pr-coloso .pr-corte { left: 50%; right: auto; bottom: 0; top: auto; width: min(86%, 620px); height: calc(var(--h) * 1% + 6%); min-height: 120px; max-height: 100%; transform: translateX(-42%); clip-path: none; mask-image: linear-gradient(#000 82%, transparent); }
-.pr-coloso .pr-corte::before { display: none; }
-.pr-coloso .pr-retrato { object-fit: contain; object-position: 50% 100%; }
-.pr-coloso .pr-retrato:not([src$=".svg"]) { width: auto; max-width: 100%; margin: 0 auto; mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent), linear-gradient(transparent, #000 10%); mask-composite: intersect; }
-.pr-coloso .pr-retrato[src$=".svg"] { padding: 0; object-position: 50% 100%; }
+.pr-coloso .pr-figura { left: 22%; right: 0; width: auto; top: auto; bottom: 66px; height: calc(var(--h) * 1% + 24px); min-height: 280px; max-height: calc(100% - 72px); }
+.pr-coloso .pr-retrato { object-position: 55% 100%; transform-origin: 50% 100%; }
+.pr-coloso .recorte .pr-marco { inset: 0; } .pr-coloso .recorte .pr-retrato { filter: drop-shadow(0 0 14px #ffb35c66); }
+.pr-coloso .silueta .pr-marco { inset: 0 0 -10px; } .pr-coloso .silueta .pr-retrato { filter: brightness(.16) sepia(1) hue-rotate(205deg) saturate(3); }
+.pr-coloso .foto { inset: 0; height: 100%; max-height: none; filter: none; } .pr-coloso .foto .pr-marco { clip-path: none; mask-image: linear-gradient(#000 45%, transparent 88%); }
+.pr-coloso .foto .pr-retrato { object-position: calc(50% - var(--ix, 0) * 1%) calc(25% - var(--iy, 0) * 1%); }
+.pr-coloso .foto .pr-marco::after { background: linear-gradient(#ffb35c55, #ff7a5922 38%, #7b4a9caa 78%); mix-blend-mode: soft-light; }
+.pr-coloso.vehiculo .pr-figura:not(.foto) { z-index: 2; left: 42%; right: 20px; bottom: 20px; height: 250px; } .pr-coloso.vehiculo .silueta .pr-retrato { filter: drop-shadow(-7px 7px 0 #10131f); } .pr-coloso.vehiculo .recorte .pr-retrato { filter: drop-shadow(-6px 6px 0 #10131fb0); }
 .pr-ciudad { filter: sepia(1) hue-rotate(205deg) saturate(1.5) brightness(.72); position: absolute; inset: auto 0 0; height: 260px; background: url("../assets/arte/ciudad.webp") 50% 100% / cover no-repeat; z-index: 1; }
 .pr-coloso .pr-heroe::after { content: ""; position: absolute; inset: auto 0 0; height: 200px; background: linear-gradient(transparent, #10131f); z-index: 1; }
 .pr-regla { position: absolute; left: 22px; top: 18px; bottom: 170px; z-index: 2; color: #131829; font: italic 900 20px/1 var(--titulo); }
 .pr-regla i { position: absolute; left: 0; bottom: 0; width: 14px; height: calc(var(--h) * 1%); background: repeating-linear-gradient(0deg, #131829 0 3px, transparent 3px 13px); border-left: 4px solid #131829; }
 .pr-regla span { position: absolute; left: 24px; bottom: calc(var(--h) * 1% - 12px); white-space: nowrap; background: #fff; padding: 4px 10px; }
 .pr-coloso .pr-rotulo { bottom: 26px; }
-.pr-coloso .pr-ante { color: #fff; text-shadow: 0 1px 4px #000; }
 .powerrangersrpg .pr-coloso .pr-nombre { font-size: 78px; }
 .pr-coloso .pr-hoja-defensa { background: #131829; color: #fff; border-top: 7px solid var(--c); }
 .pr-coloso .pr-hoja-defensa:nth-child(even) { background: #2a3352; }
@@ -278,14 +298,12 @@
 .pr-torre .rota { background: repeating-linear-gradient(135deg, #ffffff08 0 8px, #ff4a3d40 8px 16px); }
 .pr-torre .rota strong { text-decoration: line-through; }
 
-.pr-coloso:not(.vehiculo) .pr-corte { bottom: 78px; max-height: calc(100% - 90px); }
-.pr-coloso.vehiculo .pr-corte { z-index: 2; bottom: 24px; left: 68%; min-height: 230px; mask-image: none; }
 
 /* ---------- Objetos ---------- */
 .pr-carta { padding: 0 22px 24px; }
 .pr-carta-cabeza { display: flex; gap: 18px; align-items: center; margin: 0 -22px 10px; padding: 22px 22px 34px; background: var(--noche); color: #fff; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), 0 100%); }
 .pr-carta-cabeza img { width: 92px; height: 92px; object-fit: contain; cursor: pointer; }
-.pr-carta-cabeza div { flex: 1; min-width: 0; } .pr-carta-cabeza .pr-ante { color: #c6cfe6; }
+.pr-carta-cabeza div { flex: 1; min-width: 0; } .pr-carta-cabeza .pr-ante { padding: 0; background: none; color: #c6cfe6; }
 .pr-carta .pr-ajustes { padding: 8px 0; }
 .pr-carta > p { margin: 8px 0; }
 .pr-carta .pr-notas { padding: 12px 0 0; }
@@ -308,7 +326,7 @@
 .powerrangersrpg .pr-opcion.on { background: var(--tinta); color: #fff; border-color: var(--tinta); } .pr-opcion.on em { color: #c6cfe6; } .pr-opcion.on .pr-lastre { color: #ffb0a6; }
 .pr-opcion-caja { display: flex; flex-direction: column; gap: 4px; }
 .pr-espectro { display: flex; margin: 0 14px 10px 0; }
-.powerrangersrpg .pr-color { flex: 1 1 0; min-width: 0; min-height: 176px; text-transform: none; margin-right: -14px; padding: 14px 16px 16px 20px; background: linear-gradient(170deg, var(--e, var(--c)) 40%, var(--o)); color: #fff; clip-path: polygon(24px 0, 100% 0, calc(100% - 24px) 100%, 0 100%); display: flex; flex-direction: column; justify-content: flex-end; transition: flex-grow .2s; }
+.powerrangersrpg .pr-color { flex: 1 1 0; min-width: 0; min-height: 176px; text-transform: none; margin-right: -14px; padding: 14px 16px 16px 20px; background: linear-gradient(170deg, var(--e, var(--c)) 34%, var(--o) 60%); color: #fff; clip-path: polygon(24px 0, 100% 0, calc(100% - 24px) 100%, 0 100%); display: flex; flex-direction: column; justify-content: flex-end; transition: flex-grow .2s; }
 .pr-color strong { font: italic 900 18px/1.05 var(--titulo); text-shadow: 0 1px 4px #000c; } .pr-color span { font: 600 13px/1.25 var(--texto); text-shadow: 0 1px 3px #000; }
 .powerrangersrpg .pr-color.on { flex-grow: 2; box-shadow: inset 0 -10px 0 #fff; } .powerrangersrpg .pr-color:not(.on):hover { flex-grow: 1.4; }
 .pr-reparto { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -326,6 +344,8 @@
 .powerrangersrpg .pr-equipo button { display: flex; gap: 10px; align-items: center; font: 700 17px/1.15 var(--texto); } .pr-equipo img { width: 42px; height: 42px; object-fit: cover; object-position: 50% 15%; } .pr-equipo .d, .pr-equipo .e { grid-column: 1 / -1; font-size: 14px; color: var(--suave); } .pr-equipo .e { color: #8f1420; font-weight: 700; } .pr-equipo .v b { font: italic 900 20px/1 var(--titulo); }
 
 /* ---------- Diálogos ---------- */
+.pr-cond { display: grid; gap: 2px; padding: 8px 10px !important; background: var(--papel2); } .pr-cond legend { float: left; font: italic 600 16px/1.2 var(--titulo); } .pr-cond .malo b { color: #a30f1c; }
+.pr-cond .pr-check { font-size: 14px; }
 .powerrangersrpg.pr-dialogo .window-content { padding: 16px; display: flex; flex-direction: column; overflow: hidden auto; }
 .pr-form { display: grid; gap: 10px; } .pr-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pr-form-dado b { font: italic 900 34px/1 var(--titulo); margin-right: 6px; }
@@ -353,7 +373,7 @@
 .pr-dados { display: flex; flex-wrap: wrap; gap: 4px; } .pr-dados > span { display: grid; place-items: center; min-width: 32px; height: 34px; padding: 0 5px; font: italic 900 18px/1 var(--titulo); background: #fff; border: 2px solid var(--tinta); }
 .pr-dados .d20 { background: var(--tinta); color: #fff; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); min-width: 40px; border: 0; }
 .pr-dados .hab { grid-auto-flow: row; line-height: .9; } .pr-dados .hab small { font: 600 11px/1 var(--texto); color: inherit; }
-.pr-dados .no { opacity: .45; } .pr-dados .max:not(.no) { background: #ffe169; color: #241c00; }
+.pr-dados .no { background: #e3e8f2; color: #4b546e; border-color: #8a93a8; } .pr-dados .max:not(.no) { background: #ffe169; color: #241c00; }
 .pr-veredicto { font: italic 900 21px/1.1 var(--titulo); } .pr-veredicto.bien { color: #0a6e35; } .pr-veredicto.mal { color: #b3121f; } .pr-veredicto small { font: 600 13px/1 var(--texto); }
 .nota .pr-veredicto { font: 700 16px/1.3 var(--texto); padding-block: 4px; }
 .critico .pr-veredicto.bien { background: #ffe169; color: #241c00; padding-block: 4px; } .pr-blanco.critico .pr-veredicto { padding-inline: 10px; }
@@ -361,6 +381,7 @@
 .pr-blanco { border-top: 2px solid #c4ccdc; padding-block: 6px; } .pr-blanco .pr-veredicto, .pr-blanco .pr-detalle, .pr-blanco .pr-botones { padding-inline: 0; }
 .pr-botones { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .pr-tarjeta .pr-botones button { padding: 7px 12px; min-height: 32px; border: 2px solid var(--tinta); background: #fff; color: var(--tinta); } .pr-tarjeta .pr-botones button.fuerte, .pr-tarjeta .pr-botones button:hover { background: var(--tinta); color: #fff; }
+.pr-victimas { list-style: none; margin: 6px 0 0; padding: 0 12px; } .pr-victimas li { display: flex; gap: 8px; padding: 7px 0; border-top: 2px solid #c4ccdc; } .pr-victimas li > div { flex: 1; min-width: 0; } .pr-victimas img { width: 38px; height: 38px; object-fit: cover; object-position: 50% 12%; border: 0; flex: none; } .pr-victimas p { margin: 0; } .pr-victimas .pr-botones { padding: 0; }
 .pr-hecho { font-weight: 700; color: #0a6e35; padding: 7px 0; }
 .pr-tarjeta.morfar { min-height: 250px; background: var(--o); color: #fff; display: flex; flex-direction: column; justify-content: flex-end; isolation: isolate; }
 .pr-tarjeta.morfar .pr-estallido { inset: 0; clip-path: none; z-index: -2; } .pr-tarjeta.morfar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; z-index: -1; border: 0; mask-image: linear-gradient(105deg, transparent 22%, #000 60%); }

@@ -1,7 +1,7 @@
 <div class="pr-lienzo {{#if morfado}}morfado{{else}}civil{{/if}} pr-c-{{clave}}" style="--c:{{color}}">
   <header class="pr-heroe">
     <div class="pr-estallido" aria-hidden="true"></div>
-    <div class="pr-corte"><img class="pr-retrato" src="{{retrato}}" alt="{{doc.name}}" data-action="retrato"></div>
+    <div class="pr-figura silueta" style="--ix:{{encuadre.x}};--iy:{{encuadre.y}};--iz:{{encuadre.zoom}};--iv:{{encuadre.lado}}"><div class="pr-marco"><img class="pr-retrato" src="{{retrato}}" alt="{{doc.name}}" data-action="retrato"></div></div>
     <div class="pr-rotulo">
       <p class="pr-ante">{{#if rol}}{{rol.name}}{{else}}{{prT "Ranger.sinRol"}}{{/if}}{{#if origen}} <span>{{origen.name}}</span>{{/if}}</p>
       <div class="pr-nombre-caja">{{#if edit}}<input class="pr-nombre-campo" type="text" name="name" value="{{source.name}}" aria-label="{{prT 'Campo.nombre'}}">{{else}}<h1 class="pr-nombre" data-max="96">{{doc.name}}</h1>{{/if}}</div>
@@ -33,12 +33,15 @@
     </dl>
   </section>
 
-  {{#if activos}}<div class="pr-activos">{{#each activos}}<span data-tooltip="{{regla}}"><img src="{{img}}" alt="">{{n}}</span>{{/each}}</div>{{/if}}
+  {{#if edit}}<div class="pr-encuadre"><span>{{prT "Encuadre.ayuda"}}</span><label><input type="checkbox" name="system.encuadre.espejo" {{checked source.system.encuadre.espejo}}><span>{{prT "Encuadre.espejo"}}</span></label><button type="button" data-action="encuadreCero">{{prT "Encuadre.cero"}}</button></div>{{/if}}{{#if (or activos.length breves.length)}}<div class="pr-activos">{{#each activos}}<button type="button" data-action="estado" data-estado="{{k}}" data-tooltip="{{regla}}" aria-label="{{prT 'Quitar'}} {{n}}" {{#if ../leer}}disabled{{/if}}><img src="{{img}}" alt="">{{n}}</button>{{/each}}{{#each breves}}<button type="button" class="breve" data-action="quitarBreve" data-id="{{id}}" data-tooltip="{{regla}}" aria-label="{{prT 'Quitar'}} {{n}}" {{#if ../leer}}disabled{{/if}}><i class="fa-solid fa-hourglass-half"></i>{{n}}</button>{{/each}}</div>{{/if}}
 
   <nav class="pr-atajos">
     {{#if enCombate}}<div class="pr-acciones">{{#each acciones}}<div><span>{{n}}</span>{{#each marcas}}<button type="button" class="{{#if on}}on{{/if}}" data-action="accion" data-k="{{../k}}" data-n="{{n}}" aria-label="{{../n}} {{n}}"></button>{{/each}}</div>{{/each}}</div>{{/if}}
     <button type="button" data-action="probar" data-hab="initiative"><i class="fa-solid fa-gauge-high"></i>{{prT "Hab.initiative"}}</button>
     <button type="button" data-action="defender" data-tooltip="{{prT 'EstadoRegla.defendiendo'}}"><i class="fa-solid fa-shield-halved"></i>{{prT "Atajo.defender"}}</button>
+    <button type="button" data-action="esconderse" data-tooltip="{{prT 'Esconderse.texto'}}"><i class="fa-solid fa-eye-slash"></i>{{prT "Esconderse.boton"}}</button>
+    <button type="button" data-action="ayudar" data-tooltip="{{prT 'Ayudar.pista'}}"><i class="fa-solid fa-handshake-angle"></i>{{prT "Ayudar.boton"}}</button>
+    {{#if sujeto}}<button type="button" class="on" data-action="soltarse"><i class="fa-solid fa-hand-fist"></i>{{prT "Soltarse.boton"}}</button>{{/if}}
     <button type="button" data-action="saltar"><i class="fa-solid fa-person-running"></i>{{prT "Atajo.saltar"}}</button>
     {{#if enCombate}}<button type="button" data-action="reajustar" data-tooltip="{{prT 'Reajustar.texto'}}"><i class="fa-solid fa-rotate"></i>{{prT "Reajustar.titulo"}}</button>{{/if}}
     <button type="button" data-action="teletransportar"><i class="fa-solid fa-person-rays"></i>{{prT "Teleporte.titulo"}} {{system.teleportes}}/3</button>
