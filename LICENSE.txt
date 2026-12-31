@@ -1,0 +1,20 @@
+Power Rangers RPG para Foundry VTT
+
+Código del sistema: licencia MIT.
+Copyright (c) 2026 elfonochasis
+
+  Se concede permiso, libre de cargos, a cualquier persona que obtenga una copia de este
+  software y de los archivos de documentación asociados para utilizarlo sin restricción,
+  incluidos los derechos a usar, copiar, modificar, fusionar, publicar, distribuir,
+  sublicenciar y vender copias, siempre que este aviso se incluya en todas las copias o
+  partes sustanciales. EL SOFTWARE SE PROPORCIONA «COMO ESTÁ», SIN GARANTÍA DE NINGÚN TIPO.
+
+La licencia MIT no cubre el juego:
+  Power Rangers Roleplaying Game: Renegade Game Studios. Power Rangers y todos sus nombres,
+  personajes y logotipos son de SCG Power Rangers LLC y Hasbro.
+  Este es un sistema no oficial, gratuito y hecho por aficionados. No lo respaldan sus autores,
+  sus editores ni los dueños de la marca. Contiene datos de juego del manual, resumidos con
+  otras palabras, y hace falta el manual para jugar. No incluye sus ilustraciones ni su logotipo.
+
+Iconos y tipografías: ver assets/CREDITOS.md
+PDF.js (lib/pdfjs/): Mozilla, Apache License 2.0, ver lib/pdfjs/LICENSE

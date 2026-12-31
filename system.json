@@ -1,0 +1,360 @@
+{
+  "id": "powerrangersrpg",
+  "title": "Power Rangers RPG",
+  "type": "system",
+  "description": "Sistema no oficial, en español, para jugar a Power Rangers Roleplaying Game (Essence20) con tu manual: escalera de dados con ventaja, desventaja y especialidad, transformación, siete espectros con sus 20 niveles, zords, megaformas, amenazas que crecen, puntos de historia, creación guiada y sala de mando para quien dirige.",
+  "version": "1.0.0",
+  "authors": [
+    {
+      "name": "elfonochasis",
+      "url": "https://github.com/elfonochasis"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14.371"
+  },
+  "esmodules": [
+    "powerrangersrpg.mjs"
+  ],
+  "styles": [
+    "styles/powerrangersrpg.css"
+  ],
+  "languages": [
+    {
+      "lang": "es",
+      "name": "Español",
+      "path": "lang/es.json"
+    },
+    {
+      "lang": "en",
+      "name": "English (interfaz en español)",
+      "path": "lang/es.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "amenaza": {
+        "htmlFields": [
+          "descripcion",
+          "notas",
+          "notasDJ"
+        ]
+      },
+      "vehiculo": {
+        "htmlFields": [
+          "descripcion",
+          "notas",
+          "notasDJ"
+        ]
+      },
+      "zord": {
+        "htmlFields": [
+          "descripcion",
+          "notas",
+          "notasDJ"
+        ]
+      },
+      "megaforma": {
+        "htmlFields": [
+          "descripcion",
+          "notas",
+          "notasDJ"
+        ]
+      },
+      "ranger": {
+        "htmlFields": [
+          "vinculos",
+          "descripcion",
+          "notas",
+          "notasDJ"
+        ]
+      }
+    },
+    "Item": {
+      "rol": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "origen": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "influencia": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "dote": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "poder": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "arma": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "mejora": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "equipo": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "rasgo": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      },
+      "rasgoZord": {
+        "htmlFields": [
+          "descripcion"
+        ]
+      }
+    }
+  },
+  "packs": [
+    {
+      "name": "rangers",
+      "label": "Rangers de ejemplo",
+      "path": "packs/rangers",
+      "type": "Actor",
+      "system": "powerrangersrpg",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "amenazas",
+      "label": "Amenazas",
+      "path": "packs/amenazas",
+      "type": "Actor",
+      "system": "powerrangersrpg",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "zords",
+      "label": "Zords y megaformas",
+      "path": "packs/zords",
+      "type": "Actor",
+      "system": "powerrangersrpg",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "vehiculos",
+      "label": "Vehículos",
+      "path": "packs/vehiculos",
+      "type": "Actor",
+      "system": "powerrangersrpg",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "origenes",
+      "label": "Orígenes",
+      "path": "packs/origenes",
+      "type": "Item",
+      "system": "powerrangersrpg",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "espectro",
+      "label": "Espectro de Rangers",
+      "path": "packs/espectro",
+      "type": "Item",
+      "system": "powerrangersrpg",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "influencias",
+      "label": "Influencias",
+      "path": "packs/influencias",
+      "type": "Item",
+      "system": "powerrangersrpg",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "dotes",
+      "label": "Dotes",
+      "path": "packs/dotes",
+      "type": "Item",
+      "system": "powerrangersrpg",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "poderes",
+      "label": "Poderes de la Red",
+      "path": "packs/poderes",
+      "type": "Item",
+      "system": "powerrangersrpg",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "equipo",
+      "label": "Armas y equipo",
+      "path": "packs/equipo",
+      "type": "Item",
+      "system": "powerrangersrpg",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "mejoras",
+      "label": "Mejoras de arma",
+      "path": "packs/mejoras",
+      "type": "Item",
+      "system": "powerrangersrpg",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "rasgosZord",
+      "label": "Rasgos de zord",
+      "path": "packs/rasgosZord",
+      "type": "Item",
+      "system": "powerrangersrpg",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "tablas",
+      "label": "Tablas",
+      "path": "packs/tablas",
+      "type": "RollTable",
+      "system": "powerrangersrpg",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "pantalla",
+      "label": "Pantalla de dirección",
+      "path": "packs/pantalla",
+      "type": "JournalEntry",
+      "system": "powerrangersrpg",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Power Rangers RPG",
+      "sorting": "m",
+      "color": "#1c5ff0",
+      "packs": [
+        "rangers",
+        "amenazas",
+        "zords",
+        "vehiculos",
+        "origenes",
+        "espectro",
+        "influencias",
+        "dotes",
+        "poderes",
+        "equipo",
+        "mejoras",
+        "rasgosZord",
+        "tablas",
+        "pantalla"
+      ]
+    }
+  ],
+  "grid": {
+    "type": 1,
+    "distance": 5,
+    "units": "ft"
+  },
+  "primaryTokenAttribute": "salud",
+  "secondaryTokenAttribute": "poder",
+  "socket": false,
+  "url": "https://github.com/elfonochasis/foundryvtt_powerrangersrpg",
+  "manifest": "https://github.com/elfonochasis/foundryvtt_powerrangersrpg/releases/latest/download/system.json",
+  "download": "https://github.com/elfonochasis/foundryvtt_powerrangersrpg/releases/latest/download/powerrangersrpg.zip",
+  "license": "LICENSE.txt",
+  "bugs": "https://github.com/elfonochasis/foundryvtt_powerrangersrpg/issues",
+  "readme": "https://github.com/elfonochasis/foundryvtt_powerrangersrpg#readme",
+  "media": [
+    {
+      "type": "setup",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_powerrangersrpg/main/docs/capturas/portada.jpg"
+    },
+    {
+      "type": "cover",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_powerrangersrpg/main/docs/capturas/portada.jpg"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_powerrangersrpg/main/docs/capturas/hoja.jpg",
+      "caption": "La hoja, transformado"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_powerrangersrpg/main/docs/capturas/civil.jpg",
+      "caption": "La hoja, sin transformar"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_powerrangersrpg/main/docs/capturas/chat.jpg",
+      "caption": "Tarjetas de chat"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_powerrangersrpg/main/docs/capturas/zord.jpg",
+      "caption": "Zord y megaforma"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_powerrangersrpg/main/docs/capturas/creacion.jpg",
+      "caption": "Creación guiada"
+    },
+    {
+      "type": "screenshot",
+      "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_powerrangersrpg/main/docs/capturas/panel.jpg",
+      "caption": "Sala de mando y amenaza"
+    }
+  ]
+}

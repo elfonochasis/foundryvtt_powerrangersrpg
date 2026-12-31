@@ -1,0 +1,23 @@
+<div class="pr-armas">
+{{#each armas}}
+  <article class="pr-arma {{#unless i.system.equipada}}guardada{{/unless}}" data-item-id="{{id}}" draggable="true">
+    <img src="{{i.img}}" alt="" data-action="abrir">
+    <div class="pr-arma-cuerpo">
+      <h4><button type="button" class="pr-enlace" data-action="abrir">{{i.name}}</button>{{#if dado}}<b class="pr-dado">{{dado}}</b>{{/if}}{{#each i.system.mejoras}}<i class="pr-sello" data-tooltip="{{beneficio}}">{{nombre}}</i>{{/each}}</h4>
+      <div class="pr-modos">
+      {{#each modos}}
+        <button type="button" class="pr-modo" data-action="atacar" data-i="{{n}}" {{#if agotado}}disabled{{/if}} data-tooltip="{{#if m.nota}}{{m.nota}}{{else}}{{defensa}}{{/if}}">
+          <strong>{{m.nombre}}</strong>
+          <span>{{#if m.dano}}{{m.dano}} {{tipo}}{{/if}}{{#if m.aturde}} {{prT "Arma.aturde" n=m.aturde}}{{/if}}{{#if (or m.dano m.aturde)}} · {{/if}}{{alcance}}{{#if escalon}} · {{escalon}}{{/if}}{{#if (gt m.objetivos 1)}} · ×{{m.objetivos}}{{/if}}{{#if m.area}} · {{m.area}}{{/if}}{{#unless (eq quedan null)}} · {{quedan}}/{{m.usos}}{{/unless}}</span>
+        </button>
+      {{/each}}
+      </div>
+    </div>
+    <div class="pr-mini">
+      {{#if (eq ../doc.type "ranger")}}<button type="button" data-action="equipar" aria-label="{{prT 'Equipar'}}" data-tooltip="{{prT 'Equipar'}}"><i class="fa-solid {{#if i.system.equipada}}fa-hand-fist{{else}}fa-box{{/if}}"></i></button>{{/if}}
+      {{#if ../edit}}<button type="button" data-action="borrar" aria-label="{{prT 'Borrar.titulo'}}"><i class="fa-solid fa-trash"></i></button>{{/if}}
+    </div>
+  </article>
+{{else}}<p class="pr-vacio">{{prT "Vacio.armas"}}</p>
+{{/each}}
+</div>

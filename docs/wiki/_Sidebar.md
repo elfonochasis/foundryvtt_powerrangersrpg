@@ -1,0 +1,15 @@
+**[Power Rangers RPG](Home.md)**
+
+- [Instalación](Instalación.md)
+- [Primera partida](Primera-partida.md)
+- [Hoja de personaje](Hoja-de-personaje.md)
+- [Crear un personaje](Crear-un-personaje.md)
+- [Tiradas y combate](Tiradas-y-combate.md)
+- [Zords y megaformas](Zords-y-megaformas.md)
+- [Panel del director](Panel-del-director.md)
+- [Compendios](Compendios.md)
+- [Ajustes](Ajustes.md)
+- [Automatizaciones](Automatizaciones.md)
+- [Dudas del manual](Dudas-del-manual.md)
+- [Problemas frecuentes](Problemas-frecuentes.md)
+- [Por probar](Por-probar.md)

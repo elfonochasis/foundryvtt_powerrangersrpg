@@ -1,0 +1,379 @@
+/* Power Rangers RPG. Escena: el instante de la transformación. Un corte en diagonal parte la hoja: papel a un lado, color al otro. */
+@font-face { font-family: "PR Kanit"; font-weight: 900; font-style: italic; src: url("../assets/fuentes/kanit-latin-900-italic.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "PR Kanit"; font-weight: 600; font-style: italic; src: url("../assets/fuentes/kanit-latin-600-italic.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "PR Barlow"; font-weight: 400; src: url("../assets/fuentes/barlow-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "PR Barlow"; font-weight: 400; font-style: italic; src: url("../assets/fuentes/barlow-latin-400-italic.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "PR Barlow"; font-weight: 600; src: url("../assets/fuentes/barlow-latin-600-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "PR Barlow"; font-weight: 700; src: url("../assets/fuentes/barlow-latin-700-normal.woff2") format("woff2"); font-display: swap; }
+
+/* ---------- Color ---------- */
+.powerrangersrpg, .pr-tarjeta {
+  --papel: #f3f5fa; --papel2: #e3e8f2; --tinta: #131829; --suave: #4b546e; --linea: #131829; --noche: #0c1020;
+  --c: #5a6a94; --o: #1b2340; --sobre: #fff; --letra: #2a3a6b;
+  --titulo: "PR Kanit", "Arial Black", sans-serif; --texto: "PR Barlow", "Segoe UI", sans-serif;
+}
+.pr-c-red { --c: #e01b2f; --o: #4d0410; --sobre: #fff; --letra: #b30d20; }
+.pr-c-blue { --c: #1c5ff0; --o: #051a52; --sobre: #fff; --letra: #1347bd; }
+.pr-c-black { --e: #343a49; --c: #e0a92a; --o: #0b0b0d; --sobre: #14110a; --letra: #7a5600; }
+.pr-c-yellow { --c: #ffc814; --o: #4a3000; --sobre: #1d1500; --letra: #7d5a00; }
+.pr-c-pink { --c: #ff4fa3; --o: #520630; --sobre: #22000f; --letra: #b3175f; }
+.pr-c-green { --c: #12a150; --o: #022a14; --sobre: #fff; --letra: #0a6e35; }
+.pr-c-white { --e: #b9c8ea; --c: #dfe7f5; --o: #35446b; --sobre: #10182e; --letra: #3b4c78; }
+
+/* ---------- Ventana ---------- */
+.powerrangersrpg.application { color: var(--tinta); }
+.powerrangersrpg.application > .window-header { background: var(--noche); color: #fff; border: 0; font-family: var(--titulo); font-style: italic; font-weight: 600; }
+.powerrangersrpg.application .window-content { padding: 0; background: var(--papel); color: var(--tinta); font: 400 15px/1.4 var(--texto); overflow: hidden; }
+.powerrangersrpg .window-content > * , .powerrangersrpg [data-application-part] { min-height: 0; }
+.powerrangersrpg [data-application-part="cuerpo"] { flex: 1; overflow: hidden auto; height: 100%; }
+.pr-lienzo { position: relative; container-type: inline-size; min-height: 100%; padding-bottom: 28px; overflow-x: clip; }
+.powerrangersrpg [hidden] { display: none !important; }
+.powerrangersrpg :where(h1, h2, h3, h4, p, ul, ol, dl, dd, dt, figure, fieldset, li) { margin: 0; padding: 0; border: 0; color: inherit; text-shadow: none; }
+.powerrangersrpg :where(ul, ol) { list-style: none; }
+.powerrangersrpg :where(img) { border: 0; }
+.powerrangersrpg :where(*) { box-sizing: border-box; }
+.powerrangersrpg .window-content :where(button), .pr-tarjeta :where(button) { all: unset; box-sizing: border-box; cursor: pointer; font: 600 14px/1.2 var(--texto); color: inherit; }
+.powerrangersrpg .window-content :where(button)[disabled], .pr-tarjeta :where(button)[disabled] { cursor: not-allowed; opacity: .5; }
+.powerrangersrpg :is(button, a, input, select, summary):focus-visible, .pr-tarjeta button:focus-visible { outline: 3px solid #00b7ff; outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+.powerrangersrpg .window-content :is(input[type="text"], input[type="number"], select) { width: 100%; min-width: 0; height: 32px; padding: 0 8px; background: #fff; color: #131829; border: 2px solid var(--linea); border-radius: 0; font: 600 15px/1 var(--texto); box-shadow: none; }
+.powerrangersrpg .window-content input[type="number"] { appearance: textfield; }
+.powerrangersrpg .window-content input[type="number"]::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.powerrangersrpg .window-content select option { background: #fff; color: #131829; }
+.powerrangersrpg .window-content input::placeholder { color: #6a7288; }
+
+/* ---------- Héroe: el corte ---------- */
+.pr-heroe { position: relative; height: 400px; background: var(--papel); isolation: isolate; }
+.pr-estallido { position: absolute; inset: 0 0 -46px; background: var(--e, var(--c)); clip-path: polygon(52% 0, 100% 0, 100% 88%, 26% 100%); overflow: hidden; transition: clip-path .45s cubic-bezier(.2, .8, .2, 1); }
+.pr-estallido::before { content: ""; position: absolute; inset: 0; background: url("../assets/arte/estallido.webp") 60% 40% / cover no-repeat; mix-blend-mode: multiply; opacity: .8; }
+.pr-estallido::after { content: ""; position: absolute; inset: 0; background: url("../assets/arte/estallido.webp") 60% 40% / cover no-repeat; mix-blend-mode: color-dodge; opacity: .42; }
+.morfado .pr-estallido { clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%); background: linear-gradient(105deg, var(--o) -12%, var(--e, var(--c)) 46%); }
+.civil .pr-heroe::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at center, #c3ccde 1.6px, transparent 1.9px) 0 0 / 11px 11px; mask-image: linear-gradient(115deg, #000, transparent 60%); }
+.pr-corte { position: absolute; top: 0; right: 0; bottom: -20px; width: 58%; clip-path: polygon(34% 0, 100% 0, 100% 90%, 5% 100%); }
+.pr-corte::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, color-mix(in oklab, var(--o) 78%, transparent)); z-index: 1; pointer-events: none; }
+.pr-retrato { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; cursor: pointer; max-width: none; }
+.pr-retrato[src$=".svg"] { object-fit: contain; object-position: 74% 40%; padding: 34px 26px 74px 110px; opacity: .9; }
+.pr-rotulo { position: absolute; left: 26px; right: 20px; bottom: 34px; z-index: 2; transform: rotate(-4deg); transform-origin: 0 100%; pointer-events: none; }
+.pr-rotulo > * { pointer-events: auto; }
+.pr-ante { font: italic 600 20px/1.1 var(--titulo); color: var(--letra); }
+.morfado .pr-ante { color: #fff; text-shadow: 0 1px 3px #000a; }
+.pr-ante span::before { content: "/ "; }
+.pr-nombre-caja { max-width: 100%; }
+.powerrangersrpg .pr-nombre { display: inline-block; max-width: 100%; font: italic 900 96px/.86 var(--titulo); letter-spacing: -.02em; color: #fff; paint-order: stroke fill; -webkit-text-stroke: 10px var(--tinta); padding: 6px 12px 10px 4px; overflow-wrap: anywhere; text-wrap: balance; }
+.powerrangersrpg .window-content input.pr-nombre-campo { height: 56px; font: italic 900 34px/1 var(--titulo); max-width: 560px; }
+.pr-nivel { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 4px; }
+.pr-nivel b { font: italic 900 24px/1 var(--titulo); background: var(--tinta); color: #fff; padding: 5px 14px 6px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.pr-nivel span { background: #fff; color: var(--tinta); font-weight: 600; padding: 4px 10px; max-width: 380px; }
+.powerrangersrpg .window-content .pr-chico { background: #fff; color: var(--tinta); border: 2px solid var(--tinta); padding: 4px 10px; min-height: 28px; }
+.powerrangersrpg .window-content .pr-chico:hover { background: var(--tinta); color: #fff; }
+.powerrangersrpg .pr-palanca { position: absolute; z-index: 3; left: 24px; top: 26px; display: inline-flex; align-items: center; gap: 12px; padding: 14px 34px 15px 26px; background: var(--c); color: var(--sobre); font: italic 900 25px/1 var(--titulo); clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%); transition: transform .15s; }
+.powerrangersrpg .pr-palanca:hover:not([disabled]) { transform: translateX(6px); }
+.powerrangersrpg .morfado .pr-heroe .pr-palanca { background: #fff; color: var(--tinta); }
+
+/* ---------- Pulso: salud, poder, historia. Se queda arriba al bajar. ---------- */
+.pr-pulso { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; margin-top: 0; padding: 10px 24px; background: var(--noche); color: #fff; }
+.pr-vital { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pr-vital label { display: flex; align-items: baseline; gap: 5px; }
+.pr-vital span { font: italic 600 15px/1.1 var(--titulo); max-width: 110px; }
+.pr-vital em { font: 600 17px/1 var(--texto); color: #b9c3dd; }
+.pr-vital > b { font: italic 900 30px/1 var(--titulo); }
+.powerrangersrpg .window-content .pr-vital input[data-delta] { width: 58px; height: 44px; padding: 0; text-align: right; background: transparent; border: 0; border-bottom: 2px solid #ffffff55; color: #fff; font: italic 900 38px/1 var(--titulo); }
+.pr-placas, .pr-cristales, .pr-pips { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.powerrangersrpg .pr-placas button { width: 21px; height: 30px; background: #2a3250; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.powerrangersrpg .pr-placas button.on { background: linear-gradient(100deg, #fff 45%, #cdd8f0 46%); }
+.powerrangersrpg .critica .pr-placas button.on { background: #ff4a3d; }
+.critica input[data-delta] { color: #ff8a80 !important; }
+.pr-temporal { font: 700 16px/1 var(--texto); color: #7de8ff; padding-left: 4px; }
+.powerrangersrpg .pr-cristales button { width: 20px; height: 32px; background: #2a3250; clip-path: polygon(50% 0, 100% 28%, 72% 100%, 28% 100%, 0 28%); }
+.powerrangersrpg .pr-cristales button.on { background: linear-gradient(100deg, color-mix(in oklab, var(--c), #fff 55%) 48%, var(--c) 50%); }
+.powerrangersrpg .pr-pips button { width: 16px; height: 16px; background: #2a3250; transform: rotate(45deg); margin: 4px; }
+.powerrangersrpg .pr-pips button.on { background: var(--c); }
+.pr-historia { margin-left: auto; }
+.pr-historia div { display: flex; gap: 4px; }
+.powerrangersrpg .pr-historia button { width: 28px; height: 28px; text-align: center; background: #fff; color: var(--noche); font-weight: 700; font-size: 18px; }
+
+/* ---------- Defensas: cuatro hojas ---------- */
+.pr-defensas { position: relative; display: flex; flex-wrap: wrap; gap: 0 4px; align-items: flex-start; padding: 0 0 0 24px; background: linear-gradient(var(--noche) 26px, transparent 26px); }
+.pr-hoja-defensa { flex: 1 1 116px; min-width: 112px; padding: 14px 30px 14px 18px; background: var(--c); color: var(--sobre); clip-path: polygon(0 0, 100% 0, calc(100% - 24px) 100%, 0 100%); }
+.pr-hoja-defensa:nth-child(even) { background: color-mix(in oklab, var(--c), var(--o) 26%); color: #fff; }
+.pr-c-white .pr-hoja-defensa:nth-child(even), .pr-c-yellow .pr-hoja-defensa:nth-child(even), .pr-c-black .pr-hoja-defensa:nth-child(even), .pr-c-pink .pr-hoja-defensa:nth-child(even) { background: var(--o); }
+.pr-hoja-defensa b { display: block; font: italic 900 58px/.85 var(--titulo); }
+.pr-hoja-defensa span { font: 700 15px/1.2 var(--texto); }
+.pr-hoja-defensa label { display: flex; gap: 6px; align-items: center; margin-top: 6px; font-size: 13px; }
+.powerrangersrpg .window-content .pr-hoja-defensa input { width: 54px; height: 28px; }
+.pr-datos { flex: 1 1 200px; display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; padding: 34px 20px 8px 12px; }
+.pr-datos dt { font-size: 13px; color: var(--suave); }
+.pr-datos dd { font: italic 900 22px/1.05 var(--titulo); }
+.powerrangersrpg .window-content .pr-datos select { width: 156px; height: 30px; }
+.pr-datos.claro { padding: 10px 0; }
+.pr-activos { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 24px 0; }
+.pr-activos span { display: inline-flex; gap: 6px; align-items: center; background: #ffe169; color: #241c00; font-weight: 700; padding: 3px 12px 3px 4px; }
+.pr-activos img { width: 26px; height: 26px; }
+
+.pr-atajos { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 24px 4px; align-items: center; }
+.powerrangersrpg .pr-atajos > button, .powerrangersrpg .pr-boton { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 14px; background: #fff; color: var(--tinta); border: 2px solid var(--tinta); }
+.powerrangersrpg .pr-atajos > button:hover, .powerrangersrpg .pr-boton:hover { background: var(--tinta); color: #fff; }
+.powerrangersrpg .pr-atajos > button.on, .powerrangersrpg .pr-boton.fuerte { background: var(--c); color: var(--sobre); }
+.powerrangersrpg .pr-atajos .pr-editar { margin-left: auto; }
+.pr-acciones { display: flex; flex-wrap: wrap; gap: 4px 16px; flex-basis: 100%; padding-bottom: 6px; }
+.pr-acciones div { display: flex; align-items: center; gap: 5px; font-weight: 600; }
+.powerrangersrpg .pr-acciones button { width: 30px; height: 28px; background: var(--c); border: 2px solid var(--tinta); }
+.powerrangersrpg .pr-acciones button.on { background: repeating-linear-gradient(135deg, #fff 0 4px, #9aa4bd 4px 6px); }
+
+.pr-ajustes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 12px; padding: 14px 24px; align-items: end; }
+.pr-ajustes label > span, .pr-campo > span { display: block; font-size: 13px; font-weight: 600; color: var(--suave); margin-bottom: 2px; }
+.pr-ajustes .ancho { grid-column: 1 / -1; }
+.powerrangersrpg .pr-ajustes .pr-boton { justify-content: center; min-height: 32px; }
+
+/* ---------- Esencias: cifra enorme y escalera de dados ---------- */
+.pr-esencias { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 40px; padding: 22px 24px 30px; }
+.pr-esencia { position: relative; }
+.pr-esencia:nth-child(even) { top: 34px; }
+.pr-cifra { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; border-bottom: 5px solid var(--c); padding-bottom: 2px; margin-bottom: 4px; }
+.pr-cifra b { font: italic 900 112px/.74 var(--titulo); letter-spacing: -.05em; color: var(--letra); padding-right: 10px; }
+.pr-cifra h2 { font: italic 900 32px/1 var(--titulo); }
+.pr-cifra em { margin-left: auto; font: 700 13px/1.2 var(--texto); background: #ffe169; color: #241c00; padding: 3px 8px; }
+.pr-cifra em.mal { background: #b3121f; color: #fff; }
+.pr-ajuste-esencia { display: flex; gap: 8px; padding: 6px 0; }
+.pr-ajuste-esencia label { flex: 1; font-size: 13px; color: var(--suave); }
+.pr-esencia li { display: grid; grid-template-columns: minmax(0, 1fr) auto 46px; gap: 2px 10px; align-items: center; min-height: 34px; border-bottom: 1px solid #c4ccdc; }
+.powerrangersrpg .pr-hab { font: 600 17px/1.15 var(--texto); padding: 5px 0; min-height: 28px; display: block; }
+.powerrangersrpg button.pr-hab:hover { color: var(--letra); text-decoration: underline 2px; text-underline-offset: 3px; }
+.pr-hab i { font: 700 13px/1 var(--texto); margin-left: 6px; color: var(--letra); }
+.sin .pr-hab { font-weight: 400; color: var(--suave); }
+.pr-escalera { display: flex; align-items: flex-end; gap: 3px; height: 26px; }
+.pr-escalera > * { width: 9px; height: calc(5px + 4px * var(--n, 1)); background: #cbd3e2; transform: skewX(-12deg); }
+.pr-escalera > :nth-child(1) { --n: 0; } .pr-escalera > :nth-child(2) { --n: 1; } .pr-escalera > :nth-child(3) { --n: 2; } .pr-escalera > :nth-child(4) { --n: 3; } .pr-escalera > :nth-child(5) { --n: 4; } .pr-escalera > :nth-child(6) { --n: 5; }
+.powerrangersrpg .window-content .pr-escalera > .on { background: var(--c); box-shadow: inset 0 0 0 1px var(--tinta); }
+.powerrangersrpg .window-content .pr-escalera button { width: 17px; height: calc(7px + 4px * var(--n, 1)); background: #cbd3e2; transform: skewX(-12deg); }
+.pr-dado { font: italic 900 21px/1 var(--titulo); text-align: right; }
+.sin .pr-dado { font: 400 15px/1 var(--texto); color: var(--suave); }
+.pr-esps { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; padding-bottom: 5px; }
+.powerrangersrpg .pr-esps button { background: var(--papel2); font-size: 13px; padding: 4px 9px; min-height: 26px; border-left: 4px solid var(--c); }
+.powerrangersrpg .pr-esps button:hover { background: var(--tinta); color: #fff; }
+
+/* ---------- Titulares y arsenal ---------- */
+.powerrangersrpg .pr-titular { font: italic 900 38px/1 var(--titulo); letter-spacing: -.01em; margin-bottom: 10px; color: inherit; }
+.powerrangersrpg h3.pr-titular { font-size: 26px; margin-top: 16px; }
+.pr-arsenal { position: relative; margin-top: 22px; padding: 58px 24px 60px; background: var(--noche); color: #fff; clip-path: polygon(0 34px, 100% 0, 100% calc(100% - 34px), 0 100%); }
+.pr-arsenal > * { position: relative; }
+.pr-arsenal::before { content: ""; position: absolute; inset: 0; background: url("../assets/arte/estallido.webp") 80% 20% / cover no-repeat; opacity: .16; }
+.pr-arma { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 8px 0; border-bottom: 1px solid #ffffff2e; }
+.pr-arma > img { width: 54px; height: 54px; cursor: pointer; }
+.pr-arma.guardada { opacity: .62; }
+.pr-arma h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font: 700 18px/1.2 var(--texto); margin-bottom: 6px; }
+.powerrangersrpg .pr-enlace { font: inherit; }
+.powerrangersrpg .pr-enlace:hover { text-decoration: underline 2px; text-underline-offset: 3px; }
+.pr-sello { font: 600 13px/1 var(--texto); background: #ffffff22; padding: 4px 8px; }
+.pr-modos { display: flex; flex-wrap: wrap; gap: 6px; }
+.powerrangersrpg .pr-modo { flex: 0 1 auto; padding: 6px 16px 7px 12px; background: #fff; color: var(--tinta); clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
+.pr-modo strong { display: block; font: italic 600 16px/1.15 var(--titulo); }
+.pr-modo span { font-size: 13px; font-weight: 600; color: var(--suave); }
+.powerrangersrpg .pr-modo:hover:not([disabled]) { background: var(--c); color: var(--sobre); }
+.pr-modo:hover:not([disabled]) span { color: inherit; }
+.pr-mini { display: flex; gap: 4px; }
+.powerrangersrpg .pr-mini button { width: 32px; height: 32px; display: grid; place-items: center; background: #ffffff1f; }
+.powerrangersrpg .pr-mini button:hover { background: #fff; color: var(--noche); }
+.pr-pie { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px !important; }
+
+/* ---------- Listas tranquilas ---------- */
+.pr-rasgos, .pr-mochila, .pr-habs { padding: 26px 24px 0; }
+.pr-dotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; padding: 34px 24px 0; }
+.pr-lista > li { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid #c4ccdc; }
+.pr-lista > li > div { flex: 1; min-width: 0; }
+.pr-lista h4 { font: 700 17px/1.25 var(--texto); }
+.pr-lista p { font-size: 15px; }
+.pr-lista small, .pr-tarjeta small { font-size: 13px; color: var(--suave); }
+.pr-nv { flex: none; width: 46px; font: italic 900 32px/.95 var(--titulo); color: var(--letra); text-align: right; }
+.futuro { color: var(--suave); }
+.futuro .pr-nv { color: #6f7891; }
+.pr-cat { flex: none; width: 74px; font: 600 14px/1.6 var(--texto); color: var(--suave); }
+.r-lastre .pr-cat { color: #b3121f; }
+.pr-lastre { color: #8f1420; }
+.powerrangersrpg .pr-usar { flex: none; padding: 7px 14px; min-height: 32px; background: var(--tinta); color: #fff; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+.powerrangersrpg .pr-usar:hover:not([disabled]) { background: var(--letra); }
+.powerrangersrpg .pr-quitar { flex: none; width: 28px; height: 28px; text-align: center; font-size: 20px; color: #b3121f; }
+.pr-lista.dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 30px; }
+.pr-lista.dos > li { align-items: center; }
+.pr-lista.dos img { width: 32px; height: 32px; }
+.pr-pendiente { background: #ffe169; color: #241c00; font-weight: 700; padding: 6px 12px; margin-bottom: 6px !important; }
+.pr-vacio { color: var(--suave); padding: 10px 0; }
+.pr-arsenal .pr-vacio { color: #c6cfe6; }
+.pr-lienzo > .pr-vacio { padding: 12px 24px 0; }
+.pr-detalle { font-size: 14px; color: var(--suave); margin: 10px 0 !important; }
+.pr-lienzo > .pr-detalle { padding: 6px 24px; }
+.pr-garaje { position: relative; margin: 34px 0 0; padding: 30px 24px 74px; background: linear-gradient(#fff0, #cfd8ea); }
+.pr-garaje::after { content: ""; position: absolute; inset: auto 0 0; height: 110px; background: url("../assets/arte/ciudad.webp") 50% 100% / cover no-repeat; opacity: .28; pointer-events: none; }
+.pr-garaje > * { position: relative; z-index: 1; }
+.pr-zord-ficha { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.pr-zord-ficha img { width: 104px; height: 104px; object-fit: cover; cursor: pointer; background: var(--z); }
+.pr-zord-ficha > div { flex: 1 1 240px; }
+.pr-zord-ficha h3 { font: italic 900 32px/1 var(--titulo); }
+.pr-estados { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 0; }
+.pr-lienzo > .pr-estados { padding: 6px 24px; }
+.powerrangersrpg .pr-estado { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; padding: 2px 10px 2px 3px; min-height: 30px; background: var(--papel2); }
+.pr-estado img { width: 24px; height: 24px; opacity: .55; }
+.powerrangersrpg .pr-estado.on { background: #ffe169; color: #241c00; font-weight: 700; }
+.pr-estado.on img { opacity: 1; }
+.pr-notas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px 30px; padding: 26px 24px 0; }
+.pr-notas h3 { font: italic 900 22px/1.2 var(--titulo); }
+.pr-notas prose-mirror { min-height: 90px; color: var(--tinta); background: #ffffffb0; }
+.pr-notas :is(.editor-content, .ProseMirror) { color: var(--tinta); padding: 8px 10px; }
+
+/* ---------- Fichas de habilidad (amenazas y máquinas) ---------- */
+.pr-fichas { display: flex; flex-wrap: wrap; gap: 6px; }
+.powerrangersrpg .pr-ficha { display: inline-flex; gap: 8px; align-items: center; padding: 5px 12px; min-height: 32px; background: #fff; color: var(--tinta); border: 2px solid var(--tinta); font-weight: 600; }
+.powerrangersrpg button.pr-ficha:hover, .powerrangersrpg .pr-ficha.on { background: var(--tinta); color: #fff; }
+.pr-ficha b { font: italic 900 18px/1 var(--titulo); }
+.pr-ficha-edit { display: grid; grid-template-columns: 130px 110px 72px auto 28px; gap: 4px; align-items: center; }
+
+/* ---------- Amenazas: el mismo corte, invertido y con la señal rota ---------- */
+.powerrangersrpg .window-content:has(.pr-hostil) { background: #1a0f2c; }
+.pr-hostil { --c: #9be22b; --o: #1c0733; --sobre: #14032a; --letra: #a9ef3c; --papel: #1a0f2c; --papel2: #2d1d47; --tinta: #f2ecff; --suave: #c3b2e2; --linea: #8f78bd; background: var(--papel); color: var(--tinta); }
+.pr-hostil .pr-heroe { height: 330px; background: #12071f; }
+.pr-interferencia { position: absolute; inset: 0 0 -30px; background: linear-gradient(80deg, #9be22b, #6a1fb0 55%, #1c0733); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 88%); }
+.pr-interferencia::after { content: ""; position: absolute; inset: 0; background: url("../assets/arte/interferencia.webp") center / cover no-repeat; mix-blend-mode: hard-light; opacity: .75; }
+.pr-hostil .pr-corte { left: 0; right: auto; width: 60%; clip-path: polygon(0 0, 66% 0, 96% 100%, 0 90%); }
+.pr-hostil .pr-retrato[src$=".svg"] { padding: 24px 150px 70px 30px; object-position: 30% 40%; }
+.pr-amenaza-nivel { position: absolute; right: 26px; top: 10px; text-align: right; color: #fff; z-index: 2; }
+.pr-amenaza-nivel b { display: block; font: italic 900 178px/.78 var(--titulo); letter-spacing: -.06em; color: #fff; -webkit-text-stroke: 10px #12071f; paint-order: stroke fill; padding-right: 14px; }
+.pr-amenaza-nivel span { font: italic 600 18px/1.4 var(--titulo); text-shadow: 0 1px 4px #000; }
+.pr-hostil .pr-rotulo { transform: rotate(3deg); transform-origin: 100% 100%; text-align: right; left: 20px; bottom: 22px; }
+.powerrangersrpg .pr-hostil .pr-nombre { font-size: 78px; color: #fff; -webkit-text-stroke-color: #12071f; }
+.powerrangersrpg .pr-hostil .pr-pulso { background: #0c0416; }
+.powerrangersrpg .pr-hostil .pr-pulso .pr-palanca { position: static; margin-left: auto; font-size: 19px; padding: 9px 26px 10px 18px; }
+.pr-hostil .pr-defensas { background: linear-gradient(#0c0416 26px, transparent 26px); }
+.pr-hostil .pr-hoja-defensa:nth-child(even) { background: #5d2a99; color: #fff; }
+.pr-hostil .pr-arsenal { background: #0c0416; }
+.powerrangersrpg .pr-hostil :is(.pr-atajos > button, .pr-boton, .pr-ficha) { background: transparent; color: var(--tinta); border-color: var(--linea); }
+.powerrangersrpg .pr-hostil :is(.pr-atajos > button, .pr-boton, button.pr-ficha):hover { background: var(--c); color: var(--sobre); }
+.powerrangersrpg .pr-hostil .pr-modo { color: #1a0f2c; } .pr-hostil .pr-modo span { color: #4a3a68; }
+.powerrangersrpg .pr-hostil .pr-usar { background: var(--c); color: var(--sobre); }
+.pr-hostil .pr-lista > li { border-color: #4b3570; }
+.pr-hostil :is(.pr-lastre, .r-lastre .pr-cat) { color: #ff9d8f; }
+.pr-hostil .pr-notas prose-mirror { background: #ffffff10; }
+.pr-hostil.crecido .pr-heroe { height: 420px; }
+
+/* ---------- Colosos: la ciudad da la escala ---------- */
+.pr-coloso { --sobre: #fff; --letra: color-mix(in oklab, var(--c), #131829 45%); }
+.pr-coloso .pr-heroe { height: 430px; background: linear-gradient(#ffb35c, #ff7a59 38%, #7b4a9c 78%, #35265e); overflow: hidden; }
+.pr-coloso .pr-corte { left: 50%; right: auto; bottom: 0; top: auto; width: min(86%, 620px); height: calc(var(--h) * 1% + 6%); min-height: 120px; max-height: 100%; transform: translateX(-42%); clip-path: none; mask-image: linear-gradient(#000 82%, transparent); }
+.pr-coloso .pr-corte::before { display: none; }
+.pr-coloso .pr-retrato { object-fit: contain; object-position: 50% 100%; }
+.pr-coloso .pr-retrato:not([src$=".svg"]) { width: auto; max-width: 100%; margin: 0 auto; mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent), linear-gradient(transparent, #000 10%); mask-composite: intersect; }
+.pr-coloso .pr-retrato[src$=".svg"] { padding: 0; object-position: 50% 100%; }
+.pr-ciudad { filter: sepia(1) hue-rotate(205deg) saturate(1.5) brightness(.72); position: absolute; inset: auto 0 0; height: 260px; background: url("../assets/arte/ciudad.webp") 50% 100% / cover no-repeat; z-index: 1; }
+.pr-coloso .pr-heroe::after { content: ""; position: absolute; inset: auto 0 0; height: 200px; background: linear-gradient(transparent, #10131f); z-index: 1; }
+.pr-regla { position: absolute; left: 22px; top: 18px; bottom: 170px; z-index: 2; color: #131829; font: italic 900 20px/1 var(--titulo); }
+.pr-regla i { position: absolute; left: 0; bottom: 0; width: 14px; height: calc(var(--h) * 1%); background: repeating-linear-gradient(0deg, #131829 0 3px, transparent 3px 13px); border-left: 4px solid #131829; }
+.pr-regla span { position: absolute; left: 24px; bottom: calc(var(--h) * 1% - 12px); white-space: nowrap; background: #fff; padding: 4px 10px; }
+.pr-coloso .pr-rotulo { bottom: 26px; }
+.pr-coloso .pr-ante { color: #fff; text-shadow: 0 1px 4px #000; }
+.powerrangersrpg .pr-coloso .pr-nombre { font-size: 78px; }
+.pr-coloso .pr-hoja-defensa { background: #131829; color: #fff; border-top: 7px solid var(--c); }
+.pr-coloso .pr-hoja-defensa:nth-child(even) { background: #2a3352; }
+.pr-torre { background: var(--noche); color: #fff; padding: 12px 24px 20px; display: grid; gap: 4px; }
+.pr-torre > div { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 6px 12px; border-left: 12px solid var(--p); background: #ffffff12; }
+.pr-torre strong { font: 700 16px/1.2 var(--texto); } .pr-torre b { font: italic 900 24px/1 var(--titulo); }
+.pr-torre small { grid-column: 1 / -1; color: #c6cfe6; font-size: 13px; }
+.pr-torre .rota { background: repeating-linear-gradient(135deg, #ffffff08 0 8px, #ff4a3d40 8px 16px); }
+.pr-torre .rota strong { text-decoration: line-through; }
+
+.pr-coloso:not(.vehiculo) .pr-corte { bottom: 78px; max-height: calc(100% - 90px); }
+.pr-coloso.vehiculo .pr-corte { z-index: 2; bottom: 24px; left: 68%; min-height: 230px; mask-image: none; }
+
+/* ---------- Objetos ---------- */
+.pr-carta { padding: 0 22px 24px; }
+.pr-carta-cabeza { display: flex; gap: 18px; align-items: center; margin: 0 -22px 10px; padding: 22px 22px 34px; background: var(--noche); color: #fff; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), 0 100%); }
+.pr-carta-cabeza img { width: 92px; height: 92px; object-fit: contain; cursor: pointer; }
+.pr-carta-cabeza div { flex: 1; min-width: 0; } .pr-carta-cabeza .pr-ante { color: #c6cfe6; }
+.pr-carta .pr-ajustes { padding: 8px 0; }
+.pr-carta > p { margin: 8px 0; }
+.pr-carta .pr-notas { padding: 12px 0 0; }
+.powerrangersrpg .pr-modo-edit { position: relative; border: 2px solid #b8c1d4; padding: 10px 12px; margin-bottom: 10px; }
+.pr-modo-edit legend { font: italic 600 17px/1 var(--titulo); padding: 0 6px; }
+.pr-efecto { display: grid; grid-template-columns: minmax(0, 1fr) 70px 150px 28px; gap: 6px; margin-bottom: 6px; }
+.pr-check { display: flex; gap: 8px; align-items: flex-start; min-height: 28px; padding: 3px 0; }
+.powerrangersrpg .window-content .pr-check input { flex: none; margin: 2px 0 0; }
+.powerrangersrpg .window-content .pr-check span { margin: 0; font-size: 15px; font-weight: 400; color: var(--tinta); }
+.pr-tabla { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; background: transparent; }
+.pr-tabla :is(th, td) { text-align: left; padding: 6px 8px; border-bottom: 1px solid #c4ccdc; vertical-align: top; color: var(--tinta); background: transparent; }
+.pr-tabla th { font: italic 600 15px/1.2 var(--titulo); background: var(--tinta); color: #fff; }
+
+/* ---------- Creación y panel ---------- */
+.pr-crea > section { padding: 22px 24px 4px; } .pr-crea .pr-titular b { color: var(--letra); margin-right: 6px; }
+.pr-opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.powerrangersrpg .pr-opcion { display: flex; flex-direction: column; gap: 3px; height: 100%; width: 100%; padding: 10px 12px; background: #fff; border: 2px solid #b8c1d4; font-weight: 400; }
+.pr-opcion strong { font: italic 900 21px/1.05 var(--titulo); } .pr-opcion em { font: 600 13px/1.2 var(--texto); color: var(--suave); } .pr-opcion span { font-size: 14px; line-height: 1.35; }
+.powerrangersrpg .pr-opcion:hover { border-color: var(--tinta); }
+.powerrangersrpg .pr-opcion.on { background: var(--tinta); color: #fff; border-color: var(--tinta); } .pr-opcion.on em { color: #c6cfe6; } .pr-opcion.on .pr-lastre { color: #ffb0a6; }
+.pr-opcion-caja { display: flex; flex-direction: column; gap: 4px; }
+.pr-espectro { display: flex; margin: 0 14px 10px 0; }
+.powerrangersrpg .pr-color { flex: 1 1 0; min-width: 0; min-height: 176px; text-transform: none; margin-right: -14px; padding: 14px 16px 16px 20px; background: linear-gradient(170deg, var(--e, var(--c)) 40%, var(--o)); color: #fff; clip-path: polygon(24px 0, 100% 0, calc(100% - 24px) 100%, 0 100%); display: flex; flex-direction: column; justify-content: flex-end; transition: flex-grow .2s; }
+.pr-color strong { font: italic 900 18px/1.05 var(--titulo); text-shadow: 0 1px 4px #000c; } .pr-color span { font: 600 13px/1.25 var(--texto); text-shadow: 0 1px 3px #000; }
+.powerrangersrpg .pr-color.on { flex-grow: 2; box-shadow: inset 0 -10px 0 #fff; } .powerrangersrpg .pr-color:not(.on):hover { flex-grow: 1.4; }
+.pr-reparto { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pr-reparto h3 { font: italic 900 22px/1 var(--titulo); } .pr-reparto > div > div { display: flex; align-items: center; gap: 10px; }
+.pr-reparto b { font: italic 900 60px/1 var(--titulo); color: var(--letra); min-width: 44px; text-align: center; }
+.powerrangersrpg .pr-reparto button { width: 34px; height: 34px; text-align: center; background: var(--tinta); color: #fff; font-size: 20px; }
+.pr-crear-pie { position: sticky; bottom: 0; display: flex; gap: 20px; align-items: center; justify-content: flex-end; padding: 12px 24px; margin-top: 20px; background: var(--noche); color: #fff; z-index: 3; }
+.powerrangersrpg .pr-crear-pie .pr-palanca { position: static; }
+.pr-mando > section { padding: 20px 24px 0; } .pr-mando .pr-ajustes { padding: 6px 0; }
+.powerrangersrpg .pr-mando .pr-marcador { display: grid; grid-template-columns: 1fr 1fr; padding: 0; background: linear-gradient(112deg, #1c5ff0 49.8%, #6a1fb0 50%); color: #fff; }
+.pr-marcador > div { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; padding: 16px 24px; align-items: center; } .pr-marcador > div:last-child { text-align: right; }
+.pr-marcador span { grid-column: 1 / -1; font: italic 600 17px/1.1 var(--titulo); } .pr-marcador b { font: italic 900 78px/.9 var(--titulo); } .pr-marcador div div { display: flex; gap: 6px; }
+.powerrangersrpg .pr-marcador button { width: 36px; height: 36px; text-align: center; background: #fff; color: var(--noche); font-size: 20px; }
+.pr-equipo li { display: grid; grid-template-columns: minmax(0, 1.4fr) auto auto auto; gap: 2px 16px; align-items: center; padding: 7px 10px; border-left: 12px solid var(--c); border-bottom: 1px solid #c4ccdc; }
+.powerrangersrpg .pr-equipo button { display: flex; gap: 10px; align-items: center; font: 700 17px/1.15 var(--texto); } .pr-equipo img { width: 42px; height: 42px; object-fit: cover; object-position: 50% 15%; } .pr-equipo .d, .pr-equipo .e { grid-column: 1 / -1; font-size: 14px; color: var(--suave); } .pr-equipo .e { color: #8f1420; font-weight: 700; } .pr-equipo .v b { font: italic 900 20px/1 var(--titulo); }
+
+/* ---------- Diálogos ---------- */
+.powerrangersrpg.pr-dialogo .window-content { padding: 16px; display: flex; flex-direction: column; overflow: hidden auto; }
+.pr-form { display: grid; gap: 10px; } .pr-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pr-form-dado b { font: italic 900 34px/1 var(--titulo); margin-right: 6px; }
+.pr-ed { display: flex; gap: 4px; } .pr-ed legend { font-size: 13px; font-weight: 600; color: var(--suave); }
+.pr-ed label { flex: 1; } .pr-ed input { position: absolute; opacity: 0; } .pr-ed span { display: grid; place-items: center; height: 34px; border: 2px solid var(--tinta); font-weight: 600; cursor: pointer; }
+.pr-ed input:checked + span { background: var(--tinta); color: #fff; } .pr-ed input:focus-visible + span { outline: 3px solid #00b7ff; }
+.pr-equipos { display: grid; gap: 4px; } .pr-equipos label { display: flex; gap: 8px; align-items: center; } .pr-equipos legend { font: italic 600 17px/1.2 var(--titulo); }
+.pr-blancos { display: flex; flex-wrap: wrap; gap: 6px; } .pr-blancos span { display: flex; gap: 6px; align-items: center; background: var(--noche); color: #fff; padding: 3px 10px 3px 3px; font-weight: 600; } .pr-blancos img { width: 32px; height: 32px; object-fit: cover; }
+.pr-aviso { background: #ffe169; color: #241c00; padding: 6px 10px; font-weight: 600; }
+.powerrangersrpg.pr-dialogo .form-footer { display: flex; gap: 8px; margin-top: 14px; }
+.powerrangersrpg.pr-dialogo .form-footer button { flex: 1; display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 42px; padding: 6px 14px; border: 2px solid var(--tinta); font: italic 600 17px/1.1 var(--titulo); }
+.powerrangersrpg.pr-dialogo .form-footer button:is(.default, [autofocus], :only-child), .powerrangersrpg.pr-dialogo .form-footer button:hover { background: var(--tinta); color: #fff; }
+
+/* ---------- Chat ---------- */
+.pr-mensaje .message-content { padding: 0; }
+.pr-tarjeta { position: relative; background: var(--papel); color: var(--tinta); font: 400 14px/1.35 var(--texto); padding: 0 0 10px; overflow: hidden; }
+.pr-tarjeta :where(h3, p, header) { margin: 0; border: 0; color: inherit; }
+.pr-tarjeta > :where(p, div, section) { padding-inline: 12px; }
+.pr-tarjeta header { display: flex; gap: 10px; align-items: center; padding: 8px 12px 16px; background: var(--noche); color: #fff; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), 0 100%); border-top: 6px solid var(--c, #5a6a94); }
+.pr-tarjeta header img { width: 42px; height: 42px; object-fit: cover; object-position: 50% 15%; border: 0; flex: none; }
+.pr-tarjeta header h3 { font: italic 900 20px/1.02 var(--titulo); overflow-wrap: anywhere; } .pr-tarjeta header p { font-size: 13px; color: #c6cfe6; }
+.pr-motivo { font-style: italic; padding-top: 4px !important; }
+.pr-resultado { display: flex; gap: 12px; align-items: center; padding-block: 6px; }
+.pr-total { flex: none; font: italic 900 60px/.8 var(--titulo); letter-spacing: -.04em; min-width: 66px; }
+.pr-dados { display: flex; flex-wrap: wrap; gap: 4px; } .pr-dados > span { display: grid; place-items: center; min-width: 32px; height: 34px; padding: 0 5px; font: italic 900 18px/1 var(--titulo); background: #fff; border: 2px solid var(--tinta); }
+.pr-dados .d20 { background: var(--tinta); color: #fff; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); min-width: 40px; border: 0; }
+.pr-dados .hab { grid-auto-flow: row; line-height: .9; } .pr-dados .hab small { font: 600 11px/1 var(--texto); color: inherit; }
+.pr-dados .no { opacity: .45; } .pr-dados .max:not(.no) { background: #ffe169; color: #241c00; }
+.pr-veredicto { font: italic 900 21px/1.1 var(--titulo); } .pr-veredicto.bien { color: #0a6e35; } .pr-veredicto.mal { color: #b3121f; } .pr-veredicto small { font: 600 13px/1 var(--texto); }
+.nota .pr-veredicto { font: 700 16px/1.3 var(--texto); padding-block: 4px; }
+.critico .pr-veredicto.bien { background: #ffe169; color: #241c00; padding-block: 4px; } .pr-blanco.critico .pr-veredicto { padding-inline: 10px; }
+.pr-tarjeta .pr-detalle { font-size: 13px; margin: 3px 0 !important; } .pr-detalle.fuerte { color: #1347bd; font-weight: 700; }
+.pr-blanco { border-top: 2px solid #c4ccdc; padding-block: 6px; } .pr-blanco .pr-veredicto, .pr-blanco .pr-detalle, .pr-blanco .pr-botones { padding-inline: 0; }
+.pr-botones { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.pr-tarjeta .pr-botones button { padding: 7px 12px; min-height: 32px; border: 2px solid var(--tinta); background: #fff; color: var(--tinta); } .pr-tarjeta .pr-botones button.fuerte, .pr-tarjeta .pr-botones button:hover { background: var(--tinta); color: #fff; }
+.pr-hecho { font-weight: 700; color: #0a6e35; padding: 7px 0; }
+.pr-tarjeta.morfar { min-height: 250px; background: var(--o); color: #fff; display: flex; flex-direction: column; justify-content: flex-end; isolation: isolate; }
+.pr-tarjeta.morfar .pr-estallido { inset: 0; clip-path: none; z-index: -2; } .pr-tarjeta.morfar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; z-index: -1; border: 0; mask-image: linear-gradient(105deg, transparent 22%, #000 60%); }
+.pr-tarjeta.morfar img[src$=".svg"] { object-fit: contain; padding: 20px 0 80px 90px; }
+.pr-tarjeta.morfar h3 { font: italic 900 30px/.95 var(--titulo); -webkit-text-stroke: 7px #0c1020; paint-order: stroke fill; padding: 0 12px; transform: rotate(-4deg); transform-origin: 0 100%; } .pr-tarjeta.morfar p { font-weight: 700; background: #0c1020; margin-top: 8px; padding-block: 5px; }
+
+@container (max-width: 640px) {
+  .pr-espectro { flex-wrap: wrap; } .powerrangersrpg .pr-color { flex-basis: 108px; }
+}
+@container (max-width: 700px) {
+  .pr-rotulo { bottom: 16px; }
+  .pr-esencias, .pr-dotes, .pr-lista.dos { grid-template-columns: minmax(0, 1fr); } .pr-esencia:nth-child(even) { top: 0; } .pr-heroe { height: 400px; } .pr-historia { margin-left: 0; }
+  .pr-ficha-edit { grid-template-columns: 1fr 1fr 70px auto 28px; } .pr-reparto { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pr-torre > div { grid-template-columns: minmax(0, 1fr) auto; } .pr-torre .pr-placas { grid-column: 1 / -1; grid-row: 2; }
+  .pr-amenaza-nivel b { font-size: 120px; }
+}
+@media (prefers-reduced-motion: reduce) { .powerrangersrpg * { transition: none !important; } }

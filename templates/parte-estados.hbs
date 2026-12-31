@@ -1,0 +1,3 @@
+<div class="pr-estados" role="group" aria-label="{{prT 'Zona.estados'}}">
+{{#each estados}}<button type="button" class="pr-estado {{#if on}}on{{/if}}" data-action="estado" data-estado="{{k}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}" data-tooltip="{{regla}}" {{#if ../leer}}disabled{{/if}}><img src="{{img}}" alt=""><span>{{n}}</span></button>{{/each}}
+</div>

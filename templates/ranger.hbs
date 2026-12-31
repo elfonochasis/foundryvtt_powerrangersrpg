@@ -1,0 +1,130 @@
+<div class="pr-lienzo {{#if morfado}}morfado{{else}}civil{{/if}} pr-c-{{clave}}" style="--c:{{color}}">
+  <header class="pr-heroe">
+    <div class="pr-estallido" aria-hidden="true"></div>
+    <div class="pr-corte"><img class="pr-retrato" src="{{retrato}}" alt="{{doc.name}}" data-action="retrato"></div>
+    <div class="pr-rotulo">
+      <p class="pr-ante">{{#if rol}}{{rol.name}}{{else}}{{prT "Ranger.sinRol"}}{{/if}}{{#if origen}} <span>{{origen.name}}</span>{{/if}}</p>
+      <div class="pr-nombre-caja">{{#if edit}}<input class="pr-nombre-campo" type="text" name="name" value="{{source.name}}" aria-label="{{prT 'Campo.nombre'}}">{{else}}<h1 class="pr-nombre" data-max="96">{{doc.name}}</h1>{{/if}}</div>
+      <p class="pr-nivel"><b>{{prT "Campo.nivel"}} {{system.nivel}}</b>{{#if system.concepto}}<span>{{system.concepto}}</span>{{/if}}{{#if (and editable rol)}}<button type="button" class="pr-chico" data-action="subirNivel" data-tooltip="{{prT 'Nivel.subir'}}"><i class="fa-solid fa-angles-up"></i> {{prT "Nivel.subir"}}</button>{{/if}}</p>
+    </div>
+    {{#if nueva}}<button type="button" class="pr-palanca" data-action="crear" {{#if leer}}disabled{{/if}}><i class="fa-solid fa-user-plus"></i><span>{{prT "Creacion.empezar"}}</span></button>
+    {{else}}<button type="button" class="pr-palanca" data-action="transformar" {{#if leer}}disabled{{/if}}><i class="fa-solid {{#if morfado}}fa-power-off{{else}}fa-bolt{{/if}}"></i><span>{{#if morfado}}{{prT "Morfar.volver"}}{{else}}{{prT "Morfar.boton"}}{{/if}}</span></button>{{/if}}
+  </header>
+
+  <section class="pr-pulso" aria-label="{{prT 'Zona.pulso'}}">
+    <div class="pr-vital pr-salud {{#if (lte system.salud.value 1)}}critica{{/if}}">
+      <label><span>{{prT "Campo.salud"}}</span><input type="text" inputmode="numeric" data-delta="system.salud.value" value="{{system.salud.value}}" {{#if leer}}disabled{{/if}}><em>/{{system.salud.max}}</em></label>
+      <div class="pr-placas">{{#each saludMarcas}}<button type="button" class="{{#if this}}on{{/if}}" data-action="marca" data-ruta="system.salud.value" data-n="{{prMas @index}}" aria-label="{{prT 'Campo.salud'}} {{prMas @index}}" {{#if ../leer}}disabled{{/if}}></button>{{/each}}{{#if system.salud.temporal}}<b class="pr-temporal" data-tooltip="{{prT 'Campo.temporal'}}">+{{system.salud.temporal}}</b>{{/if}}</div>
+    </div>
+    <div class="pr-vital pr-poder">
+      <label><span>{{prT "Campo.poder"}}</span><input type="text" inputmode="numeric" data-delta="system.poder.value" value="{{system.poder.value}}" {{#if leer}}disabled{{/if}}><em>/{{system.poder.max}}</em></label>
+      <div class="pr-cristales">{{#each poderMarcas}}<button type="button" class="{{#if this}}on{{/if}}" data-action="marca" data-ruta="system.poder.value" data-n="{{prMas @index}}" aria-label="{{prT 'Campo.poder'}} {{prMas @index}}" {{#if ../leer}}disabled{{/if}}></button>{{/each}}</div>
+    </div>
+    {{#if nombreRecurso}}<div class="pr-vital pr-recurso"><span>{{nombreRecurso}}</span>{{#if system.recurso.max}}<div class="pr-pips">{{#each recursoMarcas}}<button type="button" class="{{#if this}}on{{/if}}" data-action="marca" data-ruta="system.recurso.value" data-n="{{prMas @index}}" aria-label="{{../nombreRecurso}} {{prMas @index}}" {{#if ../leer}}disabled{{/if}}></button>{{/each}}</div><b>{{system.recurso.value}}</b>{{else}}<b>{{system.recursoTabla}}</b>{{/if}}</div>{{/if}}
+    <div class="pr-vital pr-historia" data-tooltip="{{prT 'Historia.regla'}}"><span>{{prT "Historia.corto"}}</span><b>{{puntos.equipo}}</b><div><button type="button" data-action="historia" data-n="-1" aria-label="{{prT 'Historia.gastar'}}">−</button><button type="button" data-action="historia" data-n="1" aria-label="{{prT 'Historia.ganar'}}">+</button></div></div>
+  </section>
+
+  <section class="pr-defensas">
+    {{#each defensas}}<div class="pr-hoja-defensa" data-tooltip="{{prT 'Defensa.regla' esencia=esencia}}"><b>{{v}}</b><span>{{nombre}}</span>{{#if ../edit}}<label>{{prT "Campo.bono"}} <input type="number" name="system.defensas.{{d}}" value="{{lookup ../source.system.defensas d}}"></label>{{/if}}</div>{{/each}}
+    <dl class="pr-datos">
+      {{#each mov}}<div><dt>{{n}}</dt><dd>{{v}} ft</dd></div>{{/each}}
+      <div><dt>{{prT "Campo.ataques"}}</dt><dd>{{system.ataques}}</dd></div>
+      <div><dt>{{prT "Campo.armadura"}}</dt><dd>{{#if editable}}<select name="system.armadura" aria-label="{{prT 'Campo.armadura'}}">{{selectOptions armaduras selected=source.system.armadura}}</select>{{else}}+{{system.armaduraTotal}}{{/if}}</dd></div>
+    </dl>
+  </section>
+
+  {{#if activos}}<div class="pr-activos">{{#each activos}}<span data-tooltip="{{regla}}"><img src="{{img}}" alt="">{{n}}</span>{{/each}}</div>{{/if}}
+
+  <nav class="pr-atajos">
+    {{#if enCombate}}<div class="pr-acciones">{{#each acciones}}<div><span>{{n}}</span>{{#each marcas}}<button type="button" class="{{#if on}}on{{/if}}" data-action="accion" data-k="{{../k}}" data-n="{{n}}" aria-label="{{../n}} {{n}}"></button>{{/each}}</div>{{/each}}</div>{{/if}}
+    <button type="button" data-action="probar" data-hab="initiative"><i class="fa-solid fa-gauge-high"></i>{{prT "Hab.initiative"}}</button>
+    <button type="button" data-action="defender" data-tooltip="{{prT 'EstadoRegla.defendiendo'}}"><i class="fa-solid fa-shield-halved"></i>{{prT "Atajo.defender"}}</button>
+    <button type="button" data-action="saltar"><i class="fa-solid fa-person-running"></i>{{prT "Atajo.saltar"}}</button>
+    {{#if enCombate}}<button type="button" data-action="reajustar" data-tooltip="{{prT 'Reajustar.texto'}}"><i class="fa-solid fa-rotate"></i>{{prT "Reajustar.titulo"}}</button>{{/if}}
+    <button type="button" data-action="teletransportar"><i class="fa-solid fa-person-rays"></i>{{prT "Teleporte.titulo"}} {{system.teleportes}}/3</button>
+    <button type="button" data-action="descansar" data-tooltip="{{prT 'Descanso.regla'}}"><i class="fa-solid fa-bed"></i>{{prT "Descanso.titulo"}}</button>
+    {{#if editable}}<button type="button" class="pr-editar {{#if edit}}on{{/if}}" data-action="editar" aria-pressed="{{#if edit}}true{{else}}false{{/if}}"><i class="fa-solid fa-pen"></i>{{prT "Editar"}}</button>{{/if}}
+  </nav>
+
+  {{#if edit}}<section class="pr-ajustes">
+    <label class="ancho"><span>{{prT "Campo.concepto"}}</span><input type="text" name="system.concepto" value="{{source.system.concepto}}"></label>
+    <label><span>{{prT "Campo.pronombres"}}</span><input type="text" name="system.pronombres" value="{{source.system.pronombres}}"></label>
+    <label><span>{{prT "Campo.idiomas"}}</span><input type="text" name="system.idiomas" value="{{source.system.idiomas}}"></label>
+    <label><span>{{prT "Campo.nivel"}}</span><input type="number" name="system.nivel" value="{{source.system.nivel}}" min="1" max="20"></label>
+    <label><span>{{prT "Campo.mejoraOrigen"}}</span><select name="system.mejoraOrigen">{{selectOptions opEsencia selected=source.system.mejoraOrigen}}</select></label>
+    <label><span>{{prT "Campo.saludExtra"}}</span><input type="number" name="system.salud.extra" value="{{source.system.salud.extra}}"></label>
+    <label><span>{{prT "Campo.temporal"}}</span><input type="number" name="system.salud.temporal" value="{{source.system.salud.temporal}}" min="0"></label>
+    <label><span>{{prT "Campo.movExtra"}}</span><input type="number" name="system.movimiento.ground" value="{{source.system.movimiento.ground}}"></label>
+    <label><span>{{prT "Mov.aerial"}}</span><input type="number" name="system.movimiento.aerial" value="{{source.system.movimiento.aerial}}"></label>
+    <label><span>{{prT "Mov.swim"}}</span><input type="number" name="system.movimiento.swim" value="{{source.system.movimiento.swim}}"></label>
+    <label><span>{{prT "Campo.riqueza"}}</span><input type="number" name="system.riqueza" value="{{source.system.riqueza}}" min="0"></label>
+    <button type="button" class="pr-boton" data-action="crear"><i class="fa-solid fa-wand-magic-sparkles"></i>{{prT "Creacion.repetir"}}</button>
+  </section>{{/if}}
+
+  <section class="pr-esencias" data-zona="esencias">
+    {{#each esencias}}
+    <div class="pr-esencia e-{{e}}">
+      <div class="pr-cifra"><b>{{actual}}</b><h2>{{n}}</h2>
+        {{#if quedan}}<em class="{{#if pasa}}mal{{/if}}" data-tooltip="{{prT 'Puntos.regla'}}">{{#if pasa}}{{prT "Puntos.sobran" n=quedan}}{{else}}{{prT "Puntos.quedan" n=quedan}}{{/if}}</em>{{/if}}
+        {{#if perdida}}<em class="mal">−{{perdida}}</em>{{/if}}
+      </div>
+      {{#if ../edit}}<div class="pr-ajuste-esencia"><label>{{prT "Campo.puntos"}}<input type="number" min="0" name="system.esencias.{{e}}.puntos" value="{{puntos}}"></label><label>{{prT "Campo.ajuste"}}<input type="number" name="system.esencias.{{e}}.ajuste" value="{{ajuste}}"></label><label>{{prT "Campo.perdida"}}<input type="number" min="0" name="system.esencias.{{e}}.perdida" value="{{perdida}}"></label></div>{{/if}}
+      <ul>
+      {{#each habs}}
+        <li class="{{#if sin}}sin{{/if}}">
+          {{#if fija}}<span class="pr-hab" data-tooltip="{{desglose}}">{{n}}</span>{{else}}<button type="button" class="pr-hab" data-action="probar" data-hab="{{h}}" data-arrastra="{{h}}" draggable="true" data-tooltip="{{desglose}}">{{n}}{{#if extra}}<i>{{extra}}</i>{{/if}}{{#if ventaja}}<i class="v">{{prT "VentajaCorta"}}</i>{{/if}}</button>{{/if}}
+          <span class="pr-escalera" aria-hidden="{{#if ../../edit}}false{{else}}true{{/if}}">{{#each escala}}{{#if ../../../edit}}<button type="button" class="{{#if on}}on{{/if}}" data-action="rango" data-hab="{{../h}}" data-n="{{n}}" aria-label="{{../n}} {{d}}"></button>{{else}}<i class="{{#if on}}on{{/if}}"></i>{{/if}}{{/each}}</span>
+          <b class="pr-dado">{{dado}}</b>
+          {{#if (or esp.length ../../edit)}}<div class="pr-esps">{{#each esp}}<button type="button" data-action="{{#if ../../../edit}}quitarEsp{{else}}probar{{/if}}" data-hab="{{../h}}" data-esp="{{this}}" data-i="{{@index}}">{{this}}{{#if ../../../edit}} ×{{/if}}</button>{{/each}}{{#if (and ../../edit puedeEsp)}}<button type="button" class="mas" data-action="especialidad" data-hab="{{h}}">+ {{prT "Especialidad.corta"}}</button>{{/if}}</div>{{/if}}
+        </li>
+      {{/each}}
+      </ul>
+    </div>
+    {{/each}}
+  </section>
+
+  <section class="pr-arsenal" data-zona="armas"><h2 class="pr-titular">{{prT "Zona.armas"}}</h2>
+    {{> (prPlantilla "parte-armas")}}
+    {{#if editable}}<p class="pr-pie"><button type="button" class="pr-boton" data-action="compendio" data-pack="equipo">{{prT "Compendio.equipo"}}</button><button type="button" class="pr-boton" data-action="anadir" data-tipo="arma">+ {{prT "Item.arma"}}</button></p>{{/if}}
+  </section>
+
+  <section class="pr-rasgos" data-zona="rasgos">
+    <h2 class="pr-titular">{{prT "Zona.rasgos"}}</h2>
+    <ol class="pr-lista">
+    {{#each rasgosRol}}<li class="{{#unless tiene}}futuro{{/unless}}"><span class="pr-nv">{{nivel}}</span><div><h4>{{nombre}}</h4><p>{{texto}} <small>{{prT "Pag" n=pagina}}</small></p></div>{{#if activo}}<button type="button" class="pr-usar" data-action="rasgo" data-clave="{{clave}}" data-nivel="{{nivel}}" {{#if gastado}}disabled{{/if}}>{{#if gastado}}{{prT "Uso.gastado"}}{{else}}{{prT "Uso.usar"}}{{#if coste}} <b>{{coste}}</b>{{/if}}{{/if}}</button>{{/if}}</li>{{/each}}
+    </ol>
+  </section>
+
+  <section class="pr-dotes" data-zona="dotes">
+    <div><h2 class="pr-titular">{{prT "Zona.poderes"}}</h2>{{#if pendientes.poderes}}<p class="pr-pendiente">{{prT "Pendiente.poderes" n=pendientes.poderes}}</p>{{/if}}
+      <ul class="pr-lista">{{#each poderes}}<li data-item-id="{{id}}" draggable="true"><div><h4><button type="button" class="pr-enlace" data-action="abrir">{{i.name}}</button></h4>{{{texto}}}</div>{{#if usa}}<button type="button" class="pr-usar" data-action="usar">{{prT "Uso.usar"}}{{#if i.system.uso.coste}} <b>{{i.system.uso.coste}}{{#if (gt i.system.uso.costeMax i.system.uso.coste)}}+{{/if}}</b>{{/if}}</button>{{/if}}{{#if ../edit}}<button type="button" class="pr-quitar" data-action="borrar" aria-label="{{prT 'Borrar.titulo'}}">×</button>{{/if}}</li>{{else}}<li class="pr-vacio">{{prT "Vacio.poderes"}}</li>{{/each}}</ul>
+      {{#if editable}}<p class="pr-pie"><button type="button" class="pr-boton" data-action="compendio" data-pack="poderes">{{prT "Compendio.poderes"}}</button></p>{{/if}}
+    </div>
+    <div><h2 class="pr-titular">{{prT "Zona.dotes"}}</h2>{{#if pendientes.dotes}}<p class="pr-pendiente">{{prT "Pendiente.dotes" n=pendientes.dotes}}</p>{{/if}}
+      <ul class="pr-lista">
+      {{#if origen}}<li data-item-id="{{origen.id}}"><div><h4><button type="button" class="pr-enlace" data-action="abrir">{{origen.name}}</button></h4><p>{{origen.system.beneficio}}</p></div>{{#if origen.system.uso.accion}}<button type="button" class="pr-usar" data-action="usar">{{prT "Uso.usar"}}</button>{{/if}}</li>{{/if}}
+      {{#each influencias}}<li data-item-id="{{id}}"><div><h4><button type="button" class="pr-enlace" data-action="abrir">{{i.name}}</button>{{#if i.system.detalle}} <small>{{i.system.detalle}}</small>{{/if}}</h4><p>{{i.system.ventaja}}</p>{{#if i.system.conLastre}}<p class="pr-lastre"><b>{{prT "Lastre"}}</b> {{i.system.lastre}}</p>{{/if}}</div>{{#if i.system.uso.accion}}<button type="button" class="pr-usar" data-action="usar">{{prT "Uso.usar"}}</button>{{/if}}</li>{{/each}}
+      {{#each dotes}}<li data-item-id="{{id}}" draggable="true"><div><h4><button type="button" class="pr-enlace" data-action="abrir">{{i.name}}</button>{{#if i.system.detalle}} <small>{{i.system.detalle}}</small>{{/if}}</h4>{{{texto}}}</div>{{#if usa}}<button type="button" class="pr-usar" data-action="usar">{{prT "Uso.usar"}}</button>{{/if}}{{#if ../edit}}<button type="button" class="pr-quitar" data-action="borrar" aria-label="{{prT 'Borrar.titulo'}}">×</button>{{/if}}</li>{{/each}}</ul>
+      {{#if editable}}<p class="pr-pie"><button type="button" class="pr-boton" data-action="compendio" data-pack="dotes">{{prT "Compendio.dotes"}}</button></p>{{/if}}
+    </div>
+  </section>
+
+  <section class="pr-garaje" data-zona="zord" style="--z:{{zordColor}}">
+    <h2 class="pr-titular">{{prT "Zona.zord"}}</h2>
+    {{#if zord}}<div class="pr-zord-ficha"><img src="{{zord.img}}" alt="" data-action="abrirZord"><div><h3>{{zord.name}}</h3><p>{{prT "Campo.salud"}} <b>{{zord.system.salud.value}}/{{zord.system.salud.max}}</b> · {{prT "Defensa.toughness"}} <b>{{zord.system.defensa.toughness}}</b> · {{prT "Defensa.evasion"}} <b>{{zord.system.defensa.evasion}}</b></p></div><button type="button" class="pr-boton fuerte" data-action="llamarZord"><i class="fa-solid fa-tower-broadcast"></i>{{prT "Zord.llamar"}}</button><button type="button" class="pr-boton" data-action="abrirZord">{{prT "Abrir"}}</button>{{#if edit}}<button type="button" class="pr-boton" data-action="soltarZord">{{prT "Zord.soltar"}}</button>{{/if}}</div>
+    {{else}}<p class="pr-vacio">{{prT "Vacio.zord"}}</p>{{#if (and editable rol)}}<p class="pr-pie"><button type="button" class="pr-boton" data-action="crearZord"><i class="fa-solid fa-robot"></i>{{prT "Zord.crear"}}</button><button type="button" class="pr-boton" data-action="compendio" data-pack="zords">{{prT "Compendio.zords"}}</button></p>{{/if}}{{/if}}
+  </section>
+
+  <section class="pr-mochila" data-zona="equipo"><h2 class="pr-titular">{{prT "Zona.equipo"}}</h2>
+    <ul class="pr-lista dos">{{#each equipo}}<li data-item-id="{{id}}" draggable="true"><img src="{{i.img}}" alt=""><div><h4><button type="button" class="pr-enlace" data-action="abrir">{{i.name}}</button>{{#if (gt i.system.cantidad 1)}} ×{{i.system.cantidad}}{{/if}}</h4></div>{{#if i.system.usos.max}}<button type="button" class="pr-usar" data-action="usar">{{prT "Uso.usar"}} <b>{{i.system.usos.value}}/{{i.system.usos.max}}</b></button>{{/if}}{{#if ../edit}}<button type="button" class="pr-quitar" data-action="borrar" aria-label="{{prT 'Borrar.titulo'}}">×</button>{{/if}}</li>{{/each}}</ul>
+    <p class="pr-detalle">{{prT "Campo.carga" n=carga}} · {{prT "Campo.riqueza"}} +{{system.riqueza}}: {{riqueza}}{{#if system.idiomas}} · {{prT "Campo.idiomas"}}: {{system.idiomas}}{{/if}}{{#if system.pronombres}} · {{system.pronombres}}{{/if}} · {{prT "Campo.regen" n=regen}}</p>
+    {{> (prPlantilla "parte-estados")}}
+  </section>
+
+  <section class="pr-notas" data-zona="notas">
+    <div><h3>{{prT "Campo.vinculos"}}</h3><prose-mirror name="system.vinculos" data-document-uuid="{{doc.uuid}}" value="{{source.system.vinculos}}" collaborate="false" toggled {{#if leer}}disabled{{/if}}>{{{vinculosRicos}}}</prose-mirror></div>
+    <div><h3>{{prT "Campo.descripcion"}}</h3><prose-mirror name="system.descripcion" data-document-uuid="{{doc.uuid}}" value="{{source.system.descripcion}}" collaborate="false" toggled {{#if leer}}disabled{{/if}}>{{{descripcionRica}}}</prose-mirror></div>
+    <div><h3>{{prT "Campo.notas"}}</h3><prose-mirror name="system.notas" data-document-uuid="{{doc.uuid}}" value="{{source.system.notas}}" collaborate="false" toggled {{#if leer}}disabled{{/if}}>{{{notasRicas}}}</prose-mirror></div>
+    {{#if esDJ}}<div><h3>{{prT "Campo.notasDJ"}}</h3><prose-mirror name="system.notasDJ" data-document-uuid="{{doc.uuid}}" value="{{source.system.notasDJ}}" collaborate="false" toggled>{{{notasDJRicas}}}</prose-mirror></div>{{/if}}
+  </section>
+</div>
