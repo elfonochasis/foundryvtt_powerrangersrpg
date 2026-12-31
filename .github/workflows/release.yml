@@ -56,5 +56,11 @@ jobs:
             echo "**Instalación en Foundry VTT:** Configuración → $DONDE → pega esta URL de manifiesto:"
             echo "\`https://github.com/${{ github.repository }}/releases/latest/download/$MANIFIESTO\`"
           } > notas.md
-          gh release create "v$VERSION" "dist/$PAQUETE.zip" "dist/$MANIFIESTO" \
-            --title "$TITULO $VERSION" --notes-file notas.md --target "${{ github.sha }}" --latest
+          # GitHub falla a veces con un 500: hasta tres intentos, quitando la release a medias.
+          for i in 1 2 3; do
+            gh release create "v$VERSION" "dist/$PAQUETE.zip" "dist/$MANIFIESTO" \
+              --title "$TITULO $VERSION" --notes-file notas.md --target "${{ github.sha }}" --latest && exit 0
+            gh release delete "v$VERSION" --yes || true
+            sleep 15
+          done
+          exit 1
