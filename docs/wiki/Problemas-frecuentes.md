@@ -6,7 +6,9 @@
 
 **El botón de daño no me sale.** Solo lo ven quien atacó y quien dirige.
 
-**No puedo construir mi zord.** Hace falta permiso para crear actores. Quien dirige lo da en *Configurar permisos*, o lo crea y te lo asigna.
+**No puedo construir mi zord.** Quien dirige tiene que estar conectado: lo crea su ordenador y queda a tu nombre.
+
+**A mi personaje le faltan los rasgos del espectro.** Hasta la versión 1.1.5 Foundry los perdía al guardar. Actualiza y entra como director: se recuperan solos una vez por mundo. Si falta algo más, vuelve a soltar el espectro desde el compendio.
 
 **Las ilustraciones no aparecen.** El PDF debe ser el manual básico de 262 páginas. Recarga la página al terminar.
 

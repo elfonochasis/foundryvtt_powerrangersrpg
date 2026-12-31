@@ -12,7 +12,7 @@ export class Creacion extends HandlebarsApplicationMixin(ApplicationV2) {
   };
   static PARTS = { cuerpo: { template: `systems/${ID}/templates/creacion.hbs`, scrollable: [""] } };
   constructor(o) {
-    super({ ...o, uniqueId: o.actor?.id ?? "nuevo" }); this.actor = o.actor;
+    super(o); this.actor = o.actor;
     this.e = { concepto: this.actor?.system.concepto ?? "", origen: "", mejora: "", rol: "", influencias: [], lastres: {}, detalles: {}, puntos: { strength: 4, speed: 3, smarts: 3, social: 2 }, entrena: {}, dote: "" };
   }
   async _prepareContext() {
@@ -67,7 +67,9 @@ export class Creacion extends HandlebarsApplicationMixin(ApplicationV2) {
     ui.notifications.info(t("Creacion.hecho"));
   }
 }
-export const crear = a => new Creacion({ actor: a }).render({ force: true });
+/** Una sola ventana por personaje: volver a pulsar trae la que ya estaba. */
+const abiertas = new Map();
+export const crear = a => { const v = abiertas.get(a.id), w = v?.rendered ? v : new Creacion({ actor: a }); abiertas.set(a.id, w); return w.render({ force: true }); };
 
 /** Subir de nivel: avisa de lo que se gana y dónde gastar el punto (19, 87). */
 export async function subirNivel(a) {

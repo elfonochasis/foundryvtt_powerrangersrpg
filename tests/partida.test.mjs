@@ -106,3 +106,24 @@ test("Las claves fijas del código y las plantillas existen en es.json", () => {
   for (const d of ["module", "templates"]) for (const f of fs.readdirSync(raiz + d).filter(f => f !== "soporte.mjs")) { const x = fs.readFileSync(`${raiz}${d}/${f}`, "utf8"); for (const m of x.matchAll(/(?:\bt\(|avisar\(|prT )["']([\w.]+)["']/g)) if (typeof get(m[1]) !== "string") mal.push(`${f}: ${m[1]}`); }
   assert.deepEqual(mal, []);
 });
+test("Un personaje guardado sin los rasgos de su clase los recupera", async () => {
+  const { loPerdido } = await import("../module/arreglo.mjs"), rol = leerPack("espectro").find(r => r.name === "Espectro rojo").system;
+  assert.deepEqual(Object.keys(loPerdido({ ...rol, rasgos: [] }, rol)), ["system.rasgos"]); assert.deepEqual(loPerdido(rol, rol), {});
+});
+test("Un jugador elige qué pasa al caer aunque la tarjeta la publicara quien dirige", async () => {
+  const n = nuevo("rangers", "Nadia Ferreiro"); n.dueno = jugador; await n.transformar(); await n.recibirDano(9); const m = ultimo();
+  await como(jugador, () => pulsar(B.prepararMensaje, m, "caida", { q: "normal" })); assert.equal(n.system.morfado, false); assert.ok(datos(m).hecho); assert.doesNotMatch(m.content, /data-pr/);
+});
+test("Un jugador construye su zord sin permiso para crear actores", async () => {
+  const n = nuevo("rangers", "Nadia Ferreiro"); n.dueno = jugador; sim.respuestas.push({ equipo: "dinozord", nombre: "Tirano", rasgos: [], crecimiento: [], megaforma: ["coreBody"] });
+  const z = await como(jugador, () => B.crearZord(n)); assert.equal(z.name, "Tirano"); assert.equal(n.system.zord, z.uuid);
+  assert.equal(await como(jugador, () => B.pedir("crearZord", { uuid: n.uuid, zord: { rasgos: ["inventado"], megaforma: [], crecimiento: [] } })), false);
+});
+test("Un zord del compendio se copia al mundo al soltarlo en la ficha", async () => {
+  const n = nuevo("rangers", "Nadia Ferreiro"); n.dueno = jugador; const c = game.packs.get("powerrangersrpg.zords").index.find(z => z.name === "Mastodon"); c.pack = "powerrangersrpg.zords";
+  const u = await como(jugador, () => B.pedir("asignarZord", { uuid: n.uuid, zord: c.uuid })); assert.notEqual(u, c.uuid); assert.equal(n.system.zord, u); assert.equal((await fromUuid(u)).system.conductor, n.uuid); assert.equal(c.system.conductor, "");
+});
+test("A toda costa se acaba con el poder y deshace la transformación entera", async () => {
+  const n = nuevo("rangers", "Nadia Ferreiro"); await n.transformar(); await n.update({ "system.aTodaCosta": true, "system.poder.value": 1 }); await n.recibirDano(3);
+  assert.equal(n.system.morfado, false); assert.equal(n.system.aTodaCosta, false); assert.ok(!n.statuses.has("transformado")); assert.ok(n.statuses.has("inconsciente"));
+});

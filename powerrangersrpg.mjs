@@ -11,6 +11,7 @@ import { abrirPanel, refrescar } from "./module/panel.mjs";
 import { crear } from "./module/creacion.mjs";
 import { combinar } from "./module/maquinas.mjs";
 import { MenuArte, alImportarActor, aplicarArte, buscarArte } from "./module/arte.mjs";
+import { repararMundo } from "./module/arreglo.mjs";
 import { registrarSoporte } from "./module/soporte.mjs";
 
 registrarSoporte({ id: ID, tipo: "system", titulo: "Power Rangers RPG", repo: "https://github.com/elfonochasis/foundryvtt_powerrangersrpg" });
@@ -34,6 +35,7 @@ Hooks.once("init", () => {
   const ajuste = (k, o) => game.settings.register(ID, k, { scope: "world", config: true, name: `PR.Ajuste.${k}`, hint: `PR.Ajuste.${k}Pista`, type: Boolean, default: true, ...o });
   game.settings.register(ID, "historia", { scope: "world", config: false, type: Object, default: { equipo: 0, dj: 0 }, onChange: refrescar });
   game.settings.register(ID, "arte", { scope: "world", config: false, type: Object, default: {}, onChange: aplicarArte });
+  game.settings.register(ID, "reparado", { scope: "world", config: false, type: Boolean, default: false });
   ajuste("exigirMorfado"); ajuste("historiaAuto"); ajuste("accionesAuto"); ajuste("avisoTurno", { scope: "client" });
   game.settings.registerMenu(ID, "menuArte", { name: "PR.Arte.menu", label: "PR.Arte.boton", hint: "PR.Arte.pista", icon: "fa-solid fa-image", type: MenuArte, restricted: true });
   game.keybindings.register(ID, "hoja", { name: "PR.Tecla.hoja", editable: [{ key: "KeyR", modifiers: ["Shift"] }], onDown: () => { miRanger()?.sheet.render({ force: true }); return true; } });
@@ -43,7 +45,7 @@ Hooks.once("init", () => {
   Handlebars.registerHelper({ prT: (k, o) => t(k, Object.keys(o.hash).length ? o.hash : undefined), prMas: n => Number(n) + 1, prPlantilla: n => `${RUTA}/templates/${n}.hbs`, prLista: (...a) => a.slice(0, -1), prJunta: (...a) => a.slice(0, -1).join("") });
   return foundry.applications.handlebars.loadTemplates(["parte-armas", "parte-estados"].map(p => `${RUTA}/templates/${p}.hbs`));
 });
-Hooks.once("ready", async () => { await buscarArte(); aplicarArte(); });
+Hooks.once("ready", async () => { await buscarArte(); aplicarArte(); await repararMundo(); });
 Hooks.on("renderChatMessageHTML", prepararMensaje);
 Hooks.on("preCreateActor", alImportarActor);
 Hooks.on("combatTurnChange", alCambiarTurno);

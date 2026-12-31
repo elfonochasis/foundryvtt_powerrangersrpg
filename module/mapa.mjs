@@ -16,4 +16,5 @@ export function enArea(k, lado) {
   if (!k?.center || !canvas?.grid?.size) return [];
   const r = (lado / paso()) * canvas.grid.size / 2 + 1; return fichas().filter(x => x !== k && Math.abs(x.center.x - k.center.x) <= r && Math.abs(x.center.y - k.center.y) <= r);
 }
-export const rivales = (a, b) => Math.sign(a?.document?.disposition ?? 0) * Math.sign(b?.document?.disposition ?? 0) < 0;
+/** Enemigos en pie: quien ya ha caído ni estorba ni es blanco. */
+export const rivales = (a, b) => !b?.actor?.statuses?.has("derrotado") && Math.sign(a?.document?.disposition ?? 0) * Math.sign(b?.document?.disposition ?? 0) < 0;

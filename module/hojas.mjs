@@ -6,7 +6,7 @@ import { cambiarForma, crearZord, explotar, llamarZord, muestraColor, separar } 
 import { distanciaSalto } from "./reglas.mjs";
 import { atacar, probar, textoAlcance } from "./tiradas.mjs";
 import { sinHtml, usarItem, usarRasgo } from "./usos.mjs";
-import { ajuste, avisar, boton, confirmar, dialogo, esc, flecha, historia, nota, t } from "./util.mjs";
+import { ajuste, avisar, boton, confirmar, dialogo, esc, flecha, historia, nota, pedir, t } from "./util.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
@@ -126,7 +126,7 @@ export class HojaRanger extends HojaActor {
     if (item.type === "mejora") { const el = ev.target.closest?.("[data-item-id]"), arma = el ? this.document.items.get(el.dataset.itemId) : null; return arma?.type === "arma" ? mejorar(arma, item) : avisar("Aviso.sueltaEnArma"); }
     return super._onDropItem(ev, item);
   }
-  async _onDropActor(ev, actor) { if (actor.type === "zord") { await this.document.update({ "system.zord": actor.uuid }); if (actor.isOwner) await actor.update({ "system.conductor": this.document.uuid }); return; } return super._onDropActor?.(ev, actor); }
+  async _onDropActor(ev, actor) { if (actor.type === "zord") { if (actor.pack || actor.isOwner) await pedir("asignarZord", { uuid: this.document.uuid, zord: actor.uuid }); else avisar("Aviso.zordAjeno"); return; } return super._onDropActor?.(ev, actor); }
 }
 function pendiente(rol, s, clave, tiene) { const n = (rol?.system.rasgos ?? []).filter(r => r.clave === clave && r.nivel <= s.nivel).length; return Math.max(0, n - tiene); }
 
@@ -159,7 +159,7 @@ export class HojaMaquina extends HojaActor {
     const c = await super._prepareContext(o), a = this.document, s = a.system, rz = a.type === "zord" ? await game.packs.get(`${ID}.rasgosZord`)?.getIndex() : null;
     return Object.assign(c, { esZord: a.type === "zord", esMega: a.type === "megaforma", esVehiculo: a.type === "vehiculo", piloto: a.piloto, orden: TAMANOS[s.tamano].orden, altura: 14 + TAMANOS[s.tamano].orden * 8, rasgosZord: (s.rasgosClave ?? []).map(k => { const r = rz?.find(x => x.flags?.[ID]?.clave === k); return { k, n: r?.name ?? k, uuid: r?.uuid ?? "" }; }), megaRasgos: (s.megaforma ?? []).map(k => t(`Mega.rasgo.${k}`)), piezas: (s.piezas ?? []).map((p, i) => ({ ...p, i, c: muestraColor(p.color), marcas: Array.from({ length: p.salud.max }, (_, n) => ({ n: n + 1, on: n < p.salud.value })) })), colores: { "": "—", ...Object.fromEntries(Object.keys(COLORES).map(k => [k, t(`Color.${k}`)])) }, puedeGuerrero: s.rasgosClave?.includes("warriorMode") });
   }
-  async _onDropActor(ev, actor) { if (actor.type === "ranger" && ["zord", "vehiculo"].includes(this.document.type)) { await this.document.update({ "system.conductor": actor.uuid }); if (this.document.type === "zord" && actor.isOwner) await actor.update({ "system.zord": this.document.uuid }); return; } return super._onDropActor?.(ev, actor); }
+  async _onDropActor(ev, actor) { if (actor.type === "ranger" && !actor.pack && ["zord", "vehiculo"].includes(this.document.type)) { await this.document.update({ "system.conductor": actor.uuid }); if (this.document.type === "zord" && actor.isOwner) await actor.update({ "system.zord": this.document.uuid }); return; } return super._onDropActor?.(ev, actor); }
 }
 /** Modo guerrero (138): 3 de poder de quien pilota. */
 async function modoGuerrero(z) {

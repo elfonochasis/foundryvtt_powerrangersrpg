@@ -20,7 +20,7 @@ class Numero extends Campo {
     return v;
   }
 }
-class Texto extends Campo { limpia(v) { v ??= this.inicial(); if (typeof v !== "string") throw new Error(`no es texto: ${v}`); const c = typeof this.o.choices === "function" ? this.o.choices() : this.o.choices; if (c && !c.includes(v)) throw new Error(`opción no válida: ${v}`); return v; } }
+class Texto extends Campo { limpia(v) { v ??= this.inicial(); if (typeof v !== "string") throw new Error(`no es texto: ${v}`); const c = typeof this.o.choices === "function" ? this.o.choices() : this.o.choices; if (v === "" && !(this.o.blank ?? !c)) throw new Error("no puede quedar en blanco"); if (c && !c.includes(v)) throw new Error(`opción no válida: ${v}`); return v; } }
 class Si extends Campo { limpia(v) { v ??= this.inicial(); if (typeof v !== "boolean") throw new Error(`no es sí o no: ${v}`); return v; } }
 class Esquema extends Campo { constructor(c) { super(); this.fields = c; } limpia(v = {}) { for (const k of Object.keys(v)) if (!(k in this.fields)) throw new Error(`campo desconocido: ${k}`); return Object.fromEntries(Object.entries(this.fields).map(([k, f]) => { try { return [k, f.limpia(v[k])]; } catch (e) { throw new Error(`${k}: ${e.message}`); } })); } }
 class Lista extends Campo { constructor(c, o) { super(o); this.c = c; } limpia(v = this.inicial()) { if (!Array.isArray(v)) throw new Error("no es una lista"); return v.map(x => this.c.limpia(x)); } inicial() { return clon(this.o.initial ?? []); } }
@@ -72,7 +72,7 @@ class Actor extends Documento {
   async updateEmbeddedDocuments(_, l) { for (const { _id, ...d } of l) await this.items.get(_id).update(d); }
   async deleteEmbeddedDocuments(_, l) { for (const i of l) if (!this.items.delete(i)) throw new Error("no existe"); this.preparar(); }
   async toggleStatusEffect(s, { active }) { active ? this.statuses.add(s) : this.statuses.delete(s); this.preparar(); }
-  static get implementation() { return CONFIG.Actor.documentClass; } static async create(d) { return new CONFIG.Actor.documentClass(d); }
+  static get implementation() { return CONFIG.Actor.documentClass; } static async create(d) { if (!game.user.isGM) throw new Error(`${game.user.name} no puede crear actores`); return new CONFIG.Actor.documentClass(d); }
   _onUpdate() {} async _preUpdate() {} async _preCreate() {}
 }
 class Combat {}

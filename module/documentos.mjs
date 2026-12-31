@@ -52,7 +52,7 @@ export class PRActor extends Actor {
     if (this.type === "ranger" && s.aTodaCosta) { // Cada golpe quita 1 de poder (45, 63).
       const p = Math.max(0, s.poder.value - 1);
       await this.update({ "system.poder.value": p });
-      if (!p) { await this.update({ "system.aTodaCosta": false, "system.morfado": false }); await this.poner("inconsciente", true); await this.poner("derrotado", true); }
+      if (!p) { await this.transformar(false); await this.poner("inconsciente", true); await this.poner("derrotado", true); }
       return n;
     }
     const tmp = this.type === "ranger" ? Math.min(s.salud.temporal, n) : 0, queda = Math.max(0, s.salud.value - (n - tmp));

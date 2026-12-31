@@ -7,7 +7,8 @@ const { TypeDataModel } = foundry.abstract;
 const num = (initial = 0, o = {}) => new NumberField({ required: true, nullable: false, integer: true, initial, ...o });
 const mas = (initial = 0) => num(initial, { min: 0 });
 const txt = (initial = "") => new StringField({ required: true, initial });
-const una = (choices, initial) => new StringField({ required: true, initial, choices: Array.isArray(choices) ? choices : Object.keys(choices) });
+/** Con opciones, Foundry no admite el vacío salvo que se diga, aunque esté en la lista: el objeto entero se descarta. */
+const una = (o, initial) => { const choices = Array.isArray(o) ? o : Object.keys(o); return new StringField({ required: true, initial, choices, blank: choices.includes("") }); };
 const si = (initial = false) => new BooleanField({ required: true, initial });
 const html = () => new HTMLField({ required: true, initial: "" });
 const grupo = o => new SchemaField(o);

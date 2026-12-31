@@ -75,6 +75,13 @@ const ORDENES = {
   async reaccionar(d, user) { return entero(d.i, 0, 99) ? (await import("./reacciones.mjs")).reaccionar(d, user) : false; },
   /** Quien pilota apunta en el combate cuándo llega su zord. */
   async llegada({ nombre, img, ronda }) { const c = game.combat; if (!c || !entero(ronda, 1, 999)) return false; await c.setFlag(ID, "llegadas", [...(c.getFlag(ID, "llegadas") ?? []), { nombre: String(nombre).slice(0, 80), img: String(img), ronda }]); return true; },
+  async crearZord({ uuid, zord }, user) { const a = await fromUuid(uuid); return a?.type === "ranger" && (user.isGM || a.testUserPermission(user, "OWNER")) ? (await import("./maquinas.mjs")).guardarZord(a, zord) : false; },
+  async asignarZord({ uuid, zord }, user) { const a = await fromUuid(uuid); return a?.type === "ranger" && (user.isGM || a.testUserPermission(user, "OWNER")) ? (await import("./maquinas.mjs")).asignarZord(a, zord) : false; },
+  /** Quien cae elige, aunque la tarjeta la publicara otro. */
+  async cerrarCaida({ id, hecho }, user) {
+    const m = game.messages.get(id), f = m?.flags?.[ID], a = f?.plantilla === "chat-caida" && !f.datos.hecho ? await fromUuid(f.datos.uuid) : null; if (!a || !(user.isGM || a.testUserPermission(user, "OWNER"))) return false;
+    const datos = { ...foundry.utils.deepClone(f.datos), hecho: String(hecho ?? "").slice(0, 120) }; await m.update({ content: await pintar(f.plantilla, datos), [`flags.${ID}.datos`]: datos }); return true;
+  },
   /** Marca un botón de tarjeta como usado. */
   async marcar({ id, i, clave }, user) {
     const m = game.messages.get(id), f = m?.flags?.[ID]; if (!f || (!user.isGM && m.author?.id !== user.id)) return false;

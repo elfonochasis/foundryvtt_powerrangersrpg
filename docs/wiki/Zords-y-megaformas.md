@@ -6,8 +6,8 @@
 
 En la hoja del Ranger, sección del zord:
 
-- **Construir zord:** eliges equipo de origen, rasgos y qué aporta a la megaforma. El número de rasgos y mejoras sale de tu nivel. Necesitas permiso para crear actores; si no lo tienes, lo hace quien dirige.
-- O **suelta uno** del compendio *Zords y megaformas*.
+- **Construir zord:** eliges equipo de origen, rasgos y qué aporta a la megaforma. El número de rasgos y mejoras sale de tu nivel. No hace falta permiso para crear actores, pero quien dirige tiene que estar conectado.
+- O **suelta uno** del compendio *Zords y megaformas*: se copia al mundo a tu nombre.
 
 ## Usarlo
 

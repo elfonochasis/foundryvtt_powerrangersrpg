@@ -9,7 +9,7 @@ export const docsDe = async n => (await pack(n)?.getDocuments()) ?? [];
 
 /* ---------- Zords ---------- */
 
-const modoZord = (nombre, distancia, z) => ({ nombre, habilidad: distancia ? "targeting" : "might", distancia, multiplo: 1, alcance: distancia ? z.ranged.alcance : z.melee.alcance, maximo: distancia ? z.ranged.maximo : 0, dano: distancia ? z.ranged.dano : z.melee.dano, tipo: distancia ? "energy" : "blunt", aturde: 0, escalon: distancia ? z.ranged.escalon : z.melee.escalon, objetivos: 1, area: distancia && z.ranged.area ? "20×20 ft" : "", defensa: distancia ? "evasion" : "toughness", usos: 0, gastados: 0, ignoraArmadura: false, nota: "" });
+const modoZord = (nombre, distancia, z) => ({ nombre, habilidad: distancia ? "targeting" : "might", distancia, multiplo: 1, alcance: distancia ? z.ranged.alcance : z.melee.alcance, maximo: distancia ? z.ranged.maximo : 0, dano: distancia ? z.ranged.dano : z.melee.dano, tipo: distancia ? "energy" : "blunt", aturde: 0, escalon: distancia ? z.ranged.escalon : z.melee.escalon, objetivos: 1, area: distancia && z.ranged.area ? "20×20 pies" : "", defensa: distancia ? "evasion" : "toughness", usos: 0, gastados: 0, ignoraArmadura: false, nota: "" });
 
 /** Datos de actor de un zord nuevo a partir de sus elecciones (132-139). */
 export function datosZord({ nombre, equipo, color, rasgos, megaforma, crecimiento = [], conductor = "" }) {
@@ -29,9 +29,21 @@ export async function crearZord(ranger) {
   const op = k => (k === "enhance" ? "enhance:ranged.dano" : k === "increase" ? "increase:strength" : k === "additionalAttack" ? "additionalAttack:ranged" : k === "movementBooster" ? "movementBooster:ground" : k);
   const todos = [...EQUIPOS_ZORD[r.equipo].map(op), ...(fijo ? [op(fijo)] : []), ...r.rasgos], mega = r.megaforma.slice(0, 1 + todos.filter(x => x === "megaformTrait").length);
   if (todos.includes("titanBody") && todos.some(x => /^(hardenedChassis|lightChassis|ninjaPowered|upgrade)/.test(x))) return avisar("Aviso.titanico");
-  if (!game.user.can("ACTOR_CREATE")) return avisar("Aviso.sinPermisoActor");
-  const z = await Actor.implementation.create(datosZord({ nombre: r.nombre, equipo: t(`Zord.equipo.${r.equipo}`), color, rasgos: todos, megaforma: todos.includes("combiner") ? mega : [], crecimiento: r.crecimiento, conductor: ranger.uuid }));
-  await ranger.update({ "system.zord": z.uuid }); z.sheet?.render({ force: true }); return z;
+  const uuid = await pedir("crearZord", { uuid: ranger.uuid, zord: { nombre: r.nombre, equipo: t(`Zord.equipo.${r.equipo}`), color, rasgos: todos, megaforma: todos.includes("combiner") ? mega : [], crecimiento: r.crecimiento } });
+  const z = uuid ? await fromUuid(uuid) : null; z?.sheet?.render({ force: true }); return z;
+}
+/** Lo crea quien dirige, porque un jugador no suele poder crear actores. Queda de los mismos dueños que el Ranger. */
+export async function guardarZord(ranger, e) {
+  const claves = new Set((await docsDe("rasgosZord")).map(r => r.system.clave)), textos = l => Array.isArray(l) && l.length < 20 && l.every(x => typeof x === "string");
+  if (!textos(e?.rasgos) || !textos(e.megaforma) || !textos(e.crecimiento) || !e.rasgos.every(r => claves.has(r.split(":")[0]))) return false;
+  const z = await Actor.implementation.create({ ...datosZord({ ...e, nombre: String(e.nombre || ranger.name).slice(0, 80), equipo: String(e.equipo).slice(0, 80), color: ranger.claveColor, conductor: ranger.uuid }), ownership: { ...ranger.ownership } });
+  await ranger.update({ "system.zord": z.uuid }); return z.uuid;
+}
+/** Uno del compendio se copia al mundo; uno del mundo se enlaza. */
+export async function asignarZord(ranger, uuid) {
+  let z = await fromUuid(uuid); if (z?.type !== "zord") return false;
+  if (z.pack) { if (!z.pack.startsWith(`${ID}.`)) return false; const { _id, ...d } = z.toObject(); z = await Actor.implementation.create({ ...d, folder: ranger.folder?.id ?? null, ownership: { ...ranger.ownership } }); }
+  await z.update({ "system.conductor": ranger.uuid }); await ranger.update({ "system.zord": z.uuid }); return z.uuid;
 }
 /** Llamada a la acción: 3d2 asaltos (135); reliquia y tecnología lo acortan. */
 export async function llamarZord(ranger) {
@@ -55,7 +67,7 @@ export async function combinar(zords) {
   const items = zords.flatMap(z => z.items.filter(i => i.type === "arma").map(i => { const o = i.toObject(); delete o._id; o.name = `${i.name} (${z.name})`; return o; }));
   for (const e of m.especiales) items.push({ name: t(`Mega.especial.${e.tipo}`), type: "arma", system: { clase: "incorporada", dado: Math.max(1, hab.driving?.nivel ?? 1), manos: 0, modos: [{ nombre: t(`Mega.especial.${e.tipo}`), habilidad: e.tipo === "ranged" ? "targeting" : "might", distancia: e.tipo === "ranged", multiplo: 1, alcance: e.tipo === "ranged" ? 100 : 40, maximo: e.tipo === "ranged" ? 240 : 0, dano: e.dano, tipo: "energy", defensa: e.tipo === "ranged" ? "evasion" : "toughness", usos: e.usos }] } });
   const rolls = []; let listo = 0; for (const z of zords) { const f = z.system.rasgosClave.filter(k => k === "fastModulation").length, d = ["d6", "d4", "d2"][f], r = await tirar(d ? `1${d} + 1` : "2"); rolls.push(r); listo = Math.max(listo, r.total); }
-  const a = await Actor.implementation.create({ name: t("Mega.nombre"), type: "megaforma", img: zords[0].img, items, system: { tamano: "towering", strength: m.strength, speed: m.speed, armadura: m.armadura, defensas: { toughness: m.toughness, evasion: m.evasion, willpower: 10, cleverness: 10 }, movimiento: { ground: m.mov, aerial: 0, swim: 0 }, habilidades: Object.values(hab), piezas: zords.map((z, i) => ({ uuid: z.uuid, nombre: z.name, img: z.img, color: z.system.color, rasgos: z.system.megaforma.map(k => t(`Mega.rasgo.${k}`)).join(", "), salud: { max: m.salud[i], value: Math.max(1, m.salud[i] - (z.system.salud.max - z.system.salud.value)) } })) } });
+  const a = await Actor.implementation.create({ name: t("Mega.nombre"), type: "megaforma", img: zords[0].img, prototypeToken: { texture: { src: zords[0].prototypeToken?.texture?.src ?? zords[0].img } }, items, system: { tamano: "towering", strength: m.strength, speed: m.speed, armadura: m.armadura, defensas: { toughness: m.toughness, evasion: m.evasion, willpower: 10, cleverness: 10 }, movimiento: { ground: m.mov, aerial: 0, swim: 0 }, habilidades: Object.values(hab), piezas: zords.map((z, i) => ({ uuid: z.uuid, nombre: z.name, img: z.img, color: z.system.color, rasgos: z.system.megaforma.map(k => t(`Mega.rasgo.${k}`)).join(", "), salud: { max: m.salud[i], value: Math.max(1, m.salud[i] - (z.system.salud.max - z.system.salud.value)) } })) } });
   if (game.combat?.started) await pedir("llegada", { nombre: a.name, img: a.miniatura, ronda: game.combat.round + listo });
   await nota(null, t("Mega.lista"), t("Mega.listaTexto"), { resultado: t("Mega.asaltos", { n: listo }), rolls, pagina: 139 }); a.sheet?.render({ force: true }); return a;
 }

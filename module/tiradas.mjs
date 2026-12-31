@@ -102,7 +102,7 @@ export async function probar(actor, hab, op = {}) {
 /* ---------- Ataques ---------- */
 
 const alcanceNatural = a => TAMANOS[a.system.tamano]?.alcance ?? 5;
-export const textoAlcance = (a, m) => (m.distancia ? (m.alcance ? `${m.alcance}/${m.maximo}` : "—") : String(m.alcance || alcanceNatural(a) * m.multiplo)) + " ft";
+export const textoAlcance = (a, m) => (m.distancia ? (m.alcance ? `${m.alcance}/${m.maximo}` : "—") : String(m.alcance || alcanceNatural(a) * m.multiplo)) + " pies";
 
 /** Ventajas de clase, dotes y poderes que se pueden elegir al atacar. */
 export function opcionesAtaque(a, arma, m) {
@@ -251,7 +251,7 @@ const ACCIONES = {
   async enfrentar(_m, d, _el, ev) { const a = miRanger(); return a ? elegirHabilidad(a, d.hab, { dif: d.r.total + 1, contra: d.nombre, rapido: ev.shiftKey }) : avisar("Aviso.sinRanger"); },
   async responder(_m, d, _el, ev) { const a = miRanger(); return a ? probar(a, d.hab, { dif: d.dif, motivo: d.motivo, ventaja: d.ed === "v", desventaja: d.ed === "d", rapido: ev.shiftKey }) : avisar("Aviso.sinRanger"); },
   async caida(m, d, el) {
-    const a = await fromUuid(d.uuid), q = el.dataset.q; if (!a?.isOwner) return;
+    const a = await fromUuid(d.uuid), q = el.dataset.q; if (!a?.isOwner || d.hecho) return;
     if (q === "normal") { await a.transformar(false); await a.update({ "system.salud.value": 1 }); await a.poner("inconsciente", true); }
     if (q === "derrota") await a.poner("derrotado", true);
     if (q === "costa") { if (a.usado("aTodaCosta")) return avisar("Aviso.yaUsado"); await a.marcarUso("aTodaCosta", "dia"); await a.update({ "system.aTodaCosta": true }); }
@@ -261,7 +261,7 @@ const ACCIONES = {
       if (!l.exito) { const { explotar } = await import("./maquinas.mjs"); await explotar(a); }
       d.hecho = t(l.exito ? "Caida.estrella" : "Caida.explota") + x;
     } else d.hecho = t(`Caida.${q}`);
-    await m.update({ content: await pintar("chat-caida", d), [`flags.${ID}.datos`]: d });
+    await pedir("cerrarCaida", { id: m.id, hecho: d.hecho });
   }
 };
 async function piezaFoco(b, ev) {

@@ -13,8 +13,10 @@ export async function clasificar(src, img) {
   } catch { /* de otro dominio no se puede leer: se trata como foto */ }
   VISTAS.set(src, r); return r;
 }
+/** Una figura del manual lleva un lado cortado a ras de página: lejos del borde de la ventana, ese corte se funde. */
+const soltar = figura => { const e = k => Number(figura.style.getPropertyValue(k)) || 0; figura.classList.toggle("suelta", /-manual\/figuras\//.test(figura.querySelector("img")?.getAttribute("src") ?? "") && (e("--ix") !== 0 || e("--iv") < 0)); };
 export async function integrar(figura) {
-  const img = figura?.querySelector("img"); if (!img) return;
+  const img = figura?.querySelector("img"); if (!img) return; soltar(figura);
   const src = img.getAttribute("src") ?? "", pon = k => { figura.classList.remove("silueta", "recorte", "foto"); figura.classList.add(k); };
   if (VISTAS.has(src)) return pon(VISTAS.get(src));
   pon(await clasificar(src, img));
@@ -28,7 +30,7 @@ export function encoger(n) {
 export function encogerCampo(i) { if (!i) return; i.style.fontSize = ""; let s = parseFloat(getComputedStyle(i).fontSize); while (s > 15 && i.scrollWidth > i.clientWidth + 1) i.style.fontSize = `${(s -= 1)}px`; }
 /** Arrastrar la figura la mueve; la rueda la amplía. guardar recibe { x, y, z }. */
 export function encuadrar(figura, { x, y, z }, guardar) {
-  const limite = (n, a, b) => Math.min(b, Math.max(a, Math.round(n))), v = { x, y, z }, pinta = () => { figura.style.setProperty("--ix", v.x); figura.style.setProperty("--iy", v.y); figura.style.setProperty("--iz", v.z / 100); };
+  const limite = (n, a, b) => Math.min(b, Math.max(a, Math.round(n))), v = { x, y, z }, pinta = () => { figura.style.setProperty("--ix", v.x); figura.style.setProperty("--iy", v.y); figura.style.setProperty("--iz", v.z / 100); soltar(figura); };
   figura.classList.add("moviendo"); let de = null, movida = false, espera;
   figura.addEventListener("pointerdown", e => { if (e.button) return; de = { cx: e.clientX, cy: e.clientY, x: v.x, y: v.y }; movida = false; figura.setPointerCapture?.(e.pointerId); e.preventDefault(); });
   figura.addEventListener("pointermove", e => { if (!de) return; const r = figura.getBoundingClientRect(), dx = (e.clientX - de.cx) / r.width * 100, dy = (e.clientY - de.cy) / r.height * 100; if (Math.abs(dx) + Math.abs(dy) > 1) movida = true; v.x = limite(de.x + dx, -100, 100); v.y = limite(de.y + dy, -100, 100); pinta(); });

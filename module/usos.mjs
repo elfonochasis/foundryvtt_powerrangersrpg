@@ -36,7 +36,7 @@ const HACER = {
   /** Restar un dado a los ataques es subir esas defensas. */
   async restar(a, [h, d = "todas", hasta = "golpe", quien = ""]) {
     const o = quien === "aliado" ? objetivos()[0]?.actor : a; if (!o) return t("Uso.marcaAliado");
-    const r = await tirarHabilidad(a, h, "Uso.restar"); if (r.n) await breve(o, { nombre: `${t(`Hab.${h}`)} ${r.n}`, clave: `defensa.${d}`, valor: r.n, hasta }); return r;
+    const r = await tirarHabilidad(a, h, "Uso.restar", o.name); if (r.n) await breve(o, { nombre: `${t(`Hab.${h}`)} ${r.n}`, clave: `defensa.${d}`, valor: r.n, hasta }); return r;
   },
   async sumarDefensa(a, [h, d]) { const r = await tirarHabilidad(a, h, "Uso.sumar"); if (r.n) await breve(a, { nombre: `${t(`Hab.${h}`)} +${r.n}`, clave: `defensa.${d}`, valor: r.n, hasta: "turno" }); return r; },
   async animar(a) { const n = escala(a, [[1, 1], [5, 2], [10, 3], [15, 4]]), o = objetivos()[0]?.actor; if (!o) return t("Uso.marcaAliado"); await breve(o, { nombre: t("Uso.animo"), clave: "escalon.todo", valor: n, hasta: "prueba" }); return t("Uso.animado", { n, quien: o.name }); },
@@ -72,7 +72,7 @@ const HACER = {
   async descarga(a, _x, n) { return efimera(a, { nombre: t("Uso.descarga"), habilidad: "targeting", distancia: true, alcance: 40, maximo: 100, dano: n, tipo: "energy", defensa: "evasion" }); },
   async transferir(a, _x, n) { const o = objetivos()[0]?.actor; if (o?.type !== "ranger") return t("Uso.transferir", { n }); await pedir("poder", { uuids: [o.uuid], n }); return t("Uso.transferido", { n, quien: o.name }); },
   async escudo(a) { await a.createEmbeddedDocuments("Item", [{ name: t("Uso.escudo"), type: "dote", system: { efectos: [{ clave: "defensa.toughness", valor: 2, cuando: "morfado" }], detalle: t("Uso.temporalObjeto") }, flags: { [ID]: { hastaDestransformar: true } } }]); return t("Uso.escudoTexto"); },
-  async repararZord(a) { const z = objetivos()[0]?.actor ?? (a.system.zord ? await fromUuid(a.system.zord) : null); if (!z) return t("Uso.sinZord"); const r = await tirar("1d2"); await pedir("curar", { uuid: z.uuid, n: r.total }); return { texto: t("Uso.repara", { n: r.total, quien: z.name }), rolls: [r] }; },
+  async repararZord(a) { const z = objetivos().map(k => k.actor).find(o => ["zord", "megaforma"].includes(o.type)) ?? (a.system.zord ? await fromUuid(a.system.zord) : null); if (!z) return t("Uso.sinZord"); const r = await tirar("1d2"); await pedir("curar", { uuid: z.uuid, n: r.total }); return { texto: t("Uso.repara", { n: r.total, quien: z.name }), rolls: [r] }; },
   async prueba(a, [h, dif]) { await probar(a, h, { dif: Number(dif) }); return null; },
   async morfar(a) { await a.transformar(true); return null; },
   async llamarZord(a) { const { llamarZord } = await import("./maquinas.mjs"); await llamarZord(a); return null; },
@@ -84,7 +84,7 @@ const HACER = {
 const tiradas = () => import("./tiradas.mjs");
 /** Ataque de un solo uso: el arma existe lo que dura la tirada. */
 async function efimera(a, modo) { const [arma] = await a.createEmbeddedDocuments("Item", [{ name: modo.nombre, type: "arma", system: { clase: "natural", manos: 0, modos: [modo] } }]); try { await (await tiradas()).atacar(a, arma, 0); } finally { await arma.delete(); } return null; }
-async function tirarHabilidad(a, h, clave) { const n = a.habilidad(h).nivel; if (!n) return t("Uso.sinDado", { hab: t(`Hab.${h}`) }); const r = await tirar(`1${["", "d2", "d4", "d6", "d8", "d10", "d12"][n]}`); return { texto: t(clave, { n: r.total }), rolls: [r], n: r.total }; }
+async function tirarHabilidad(a, h, clave, quien = "") { const n = a.habilidad(h).nivel; if (!n) return t("Uso.sinDado", { hab: t(`Hab.${h}`) }); const r = await tirar(`1${["", "d2", "d4", "d6", "d8", "d10", "d12"][n]}`); return { texto: t(clave, { n: r.total, quien }), rolls: [r], n: r.total }; }
 async function minuto(a, k) { await a.setFlag(ID, "minuto", [...new Set([...(a.getFlag(ID, "minuto") ?? []), k])]); return t(`Uso.${k}`); }
 
 async function ejecutar(a, { titulo, texto, accion, pagina, coste = 0, costeMax = 0, recurso = "poder", antes, despues }) {
@@ -123,7 +123,8 @@ export async function usarItem(i, ev = {}) {
   if (u.morfado && !a.system.morfado) return avisar("Aviso.sinMorfar", { arma: i.name });
   return ejecutar(a, { titulo: i.name, texto: i.type === "origen" ? s.beneficio : i.type === "influencia" ? s.ventaja : sinHtml(s.descripcion), accion: u.accion, pagina: s.pagina, coste: u.coste, costeMax: u.costeMax, recurso: u.recurso, antes: () => (u.limite && u.usos.max && !u.usos.value ? (avisar("Aviso.yaUsado"), false) : true), despues: async () => { if (u.limite && u.usos.max) await i.update({ "system.uso.usos.value": u.usos.value - 1 }); } });
 }
-export const sinHtml = h => String(h ?? "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
+/** Texto a secas, sin el nombre original que cierra cada ficha del compendio. */
+export const sinHtml = h => String(h ?? "").replace(/<p><em>[^<]*<\/em><\/p>\s*$/, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
 
 /** Flujo de poder (91): un punto de historia por miembro; cada uno recupera 1d2. */
 export async function flujo() {
