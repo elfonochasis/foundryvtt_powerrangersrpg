@@ -398,3 +398,8 @@
   .pr-amenaza-nivel b { font-size: 120px; }
 }
 @media (prefers-reduced-motion: reduce) { .powerrangersrpg * { transition: none !important; } }
+
+/* Texto largo de un <prose-mirror toggled> cerrado: que crezca con la hoja en vez de quedarse en un recuadro con su propio scroll. */
+prose-mirror.inactive { height: auto; overflow: visible; }
+prose-mirror.inactive > .editor-content { position: relative; height: auto; overflow: visible; inset: auto; }
+prose-mirror.active { min-height: 260px; }
