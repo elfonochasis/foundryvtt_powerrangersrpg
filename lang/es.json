@@ -315,7 +315,8 @@
       "contra": "Contra",
       "dano": "Daño",
       "tipo": "Tipo",
-      "nota": "Nota"
+      "nota": "Nota",
+      "pies": "{v} pies"
     },
     "Ranger": {
       "sinRol": "Recluta"

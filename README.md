@@ -22,6 +22,8 @@ https://github.com/elfonochasis/foundryvtt_powerrangersrpg/releases/latest/downl
 
 Cada commit en `main` publica una versión nueva y Foundry avisa de la actualización.
 
+La [wiki](https://github.com/elfonochasis/foundryvtt_powerrangersrpg/wiki) explica cómo se usa el sistema en Foundry: la hoja, las tiradas, las herramientas del director y los ajustes.
+
 ## Las ilustraciones del manual
 
 El sistema no las reparte. Si tienes el PDF, en **Configurar ajustes → Power Rangers RPG → Ilustraciones del manual** eliges el archivo y salen 28 figuras sin fondo, con su ficha redonda para el mapa: los siete espectros, los zords y las amenazas. Tarda unos segundos, se hace en tu ordenador y sirve para todos tus mundos.
@@ -65,6 +67,10 @@ Dónde el manual se contradice o calla, y qué hace el sistema: [Dudas del manua
 ## Qué falta por probar
 
 Las reglas pasan pruebas automáticas con los ejemplos resueltos del manual y las ventanas se han revisado en un navegador, pero con un Foundry simulado. Falta una partida real en v14 y v13, sobre todo con varios jugadores conectados, medición de distancias en el mapa e importación del PDF. Si algo falla, avisa.
+
+## Traducir
+
+Todo el texto del sistema está en `lang/es.json`. Para traducirlo, copia ese archivo como `lang/xx.json` (con el código del idioma), traduce los textos sin tocar las claves ni lo que va entre llaves, como `{nombre}`, y añádelo a `languages` en `system.json`. Los pasos y detalles están en la [wiki](https://github.com/elfonochasis/foundryvtt_powerrangersrpg/wiki/Traducir). Las traducciones son bienvenidas como *pull request*.
 
 ## Soporte y otros sistemas
 

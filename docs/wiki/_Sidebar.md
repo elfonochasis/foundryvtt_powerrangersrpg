@@ -13,3 +13,4 @@
 - [Dudas del manual](Dudas-del-manual.md)
 - [Problemas frecuentes](Problemas-frecuentes.md)
 - [Por probar](Por-probar.md)
+- [Traducir](Traducir.md)
