@@ -8,6 +8,7 @@ import { atacar, probar, textoAlcance } from "./tiradas.mjs";
 import { sinHtml, usarItem, usarRasgo } from "./usos.mjs";
 import { ajuste, avisar, boton, confirmar, dialogo, esc, flecha, historia, nota, pedir, t } from "./util.mjs";
 
+import { delFormulario, enFila, listaViva } from "./guardado.mjs";
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
 const rico = (h, doc) => foundry.applications.ux.TextEditor.implementation.enrichHTML(h ?? "", { relativeTo: doc, secrets: doc.isOwner });
@@ -15,6 +16,8 @@ const itemDe = (h, el) => h.document.items.get(el.closest("[data-item-id]")?.dat
 const marcas = (v, max) => (max > 24 ? [] : Array.from({ length: max }, (_, i) => i < v));
 
 const Comun = Base => class extends HandlebarsApplicationMixin(Base) {
+  /** Lo que el esquema rechazaría se ajusta o se queda como estaba: un solo valor malo no puede dejar la hoja sin guardar. */
+  _processFormData(ev, form, fd) { return delFormulario(this, super._processFormData(ev, form, fd)); }
   static DEFAULT_OPTIONS = {
     classes: [ID, "pr-hoja"], window: { resizable: true }, form: { submitOnChange: true, closeOnSubmit: false },
     actions: {
@@ -54,8 +57,8 @@ class HojaActor extends Comun(ActorSheetV2) {
       explotar() { explotar(this.document); }, forma() { cambiarForma(this.document); }, separar() { separar(this.document); },
       compendio(_e, el) { game.packs.get(`${ID}.${el.dataset.pack}`)?.render({ force: true }); },
       quitarConductor() { this.document.update({ "system.conductor": "" }); }, abrirPiloto() { this.document.piloto?.sheet.render({ force: true }); },
-      masHabilidad() { this.document.update({ "system.habilidades": [...this.document.system.toObject().habilidades, { hab: "might", nombre: "", nivel: 1, especial: false, fijo: 0 }] }); },
-      menosHabilidad(_e, el) { this.document.update({ "system.habilidades": this.document.system.toObject().habilidades.filter((_, i) => i !== Number(el.dataset.i)) }); }
+      masHabilidad() { return enFila(this.document, () => this.document.update({ "system.habilidades": [...this.document.system.toObject().habilidades, { hab: "might", nombre: "", nivel: 1, especial: false, fijo: 0 }] })); },
+      menosHabilidad(_e, el) { const n = Number(el.dataset.i); return enFila(this.document, () => this.document.update({ "system.habilidades": this.document.system.toObject().habilidades.filter((_, i) => i !== n) })); }
     }
   };
   _onRender(c, o) {
@@ -63,8 +66,9 @@ class HojaActor extends Comun(ActorSheetV2) {
     const f = this.element.querySelector(".pr-figura"); integrar(f);
     if (c.edit && f) encuadrar(f, this.document.system.encuadre, v => this.document.update({ "system.encuadre": v }));
     for (const x of this.element.querySelectorAll("[data-lista]")) x.addEventListener("change", ev => {
-      ev.stopPropagation(); const [i, k] = x.dataset.lista.split("."), l = this.document.system.toObject().habilidades;
-      l[i][k] = x.type === "checkbox" ? x.checked : x.dataset.num ? Number(x.value) : x.value; this.document.update({ "system.habilidades": l });
+      ev.stopPropagation(); const [i, k] = x.dataset.lista.split("."), v = x.type === "checkbox" ? x.checked : x.dataset.num ? Number(x.value) : x.value;
+      // En fila y leyendo dentro: dos cambios seguidos en la lista (o un cambio y un «añadir») no se pisan.
+      enFila(this.document, () => { const l = this.document.system.toObject().habilidades; if (!l[i]) return; l[i][k] = v; return this.document.update({ "system.habilidades": l }); });
     });
     for (const x of this.element.querySelectorAll("[data-arrastra]")) x.addEventListener("dragstart", ev => { ev.stopPropagation(); ev.dataTransfer.setData("text/plain", JSON.stringify({ type: "PRPrueba", uuid: this.document.uuid, hab: x.dataset.arrastra, nombre: x.textContent.trim() })); });
   }
@@ -171,8 +175,8 @@ async function modoGuerrero(z) {
 /* ---------- Objetos ---------- */
 export class HojaObjeto extends Comun(ItemSheetV2) {
   static DEFAULT_OPTIONS = { classes: ["pr-objeto"], position: { width: 600, height: 640 }, actions: {
-    mas(_e, el) { const r = el.dataset.ruta, s = this.document.system.toObject(), l = foundry.utils.getProperty(s, r), nuevo = { modos: { nombre: t("Arma.modo"), habilidad: "might" }, efectos: { clave: "", valor: 1, cuando: "" } }[r] ?? {}; this.document.update({ [`system.${r}`]: [...l, nuevo] }); },
-    menos(_e, el) { const r = el.dataset.ruta, l = foundry.utils.getProperty(this.document.system.toObject(), r); this.document.update({ [`system.${r}`]: l.filter((_, i) => i !== Number(el.dataset.i)) }); } } };
+    mas(_e, el) { const r = el.dataset.ruta, l = listaViva(this, `system.${r}`), nuevo = { modos: { nombre: t("Arma.modo"), habilidad: "might" }, efectos: { clave: "", valor: 1, cuando: "" } }[r] ?? {}; this.document.update({ [`system.${r}`]: [...l, nuevo] }); },
+    menos(_e, el) { const r = el.dataset.ruta, l = listaViva(this, `system.${r}`); this.document.update({ [`system.${r}`]: l.filter((_, i) => i !== Number(el.dataset.i)) }); } } };
   static PARTS = { cuerpo: { template: `systems/${ID}/templates/objeto.hbs`, scrollable: [""] } };
   /** Las listas llegan del formulario como objetos con índice: se funden con lo guardado. */
   _prepareSubmitData(ev, form, fd, x) {
