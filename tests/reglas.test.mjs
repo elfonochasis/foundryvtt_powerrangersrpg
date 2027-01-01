@@ -1,3 +1,4 @@
+import "./i18n-simulado.mjs";
 /** Reglas contrastadas con los ejemplos resueltos del manual. */
 import assert from "node:assert/strict";
 import test from "node:test";

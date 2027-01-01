@@ -27,7 +27,7 @@
   <section class="pr-defensas">
     {{#each defensas}}<div class="pr-hoja-defensa" data-tooltip="{{prT 'Defensa.regla' esencia=esencia}}"><b>{{v}}</b><span>{{nombre}}</span>{{#if ../edit}}<label>{{prT "Campo.bono"}} <input type="number" name="system.defensas.{{d}}" value="{{lookup ../source.system.defensas d}}"></label>{{/if}}</div>{{/each}}
     <dl class="pr-datos">
-      {{#each mov}}<div><dt>{{n}}</dt><dd>{{v}} pies</dd></div>{{/each}}
+      {{#each mov}}<div><dt>{{n}}</dt><dd>{{prT "Campo.pies" v=v}}</dd></div>{{/each}}
       <div><dt>{{prT "Campo.ataques"}}</dt><dd>{{system.ataques}}</dd></div>
       <div><dt>{{prT "Campo.armadura"}}</dt><dd>{{#if editable}}<select name="system.armadura" aria-label="{{prT 'Campo.armadura'}}">{{selectOptions armaduras selected=source.system.armadura}}</select>{{else}}+{{system.armaduraTotal}}{{/if}}</dd></div>
     </dl>
